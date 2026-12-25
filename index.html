@@ -1,1494 +1,1239 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>מחולל מערכי שיעור ותוכנית שנתית - זאב ניסים</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: { heebo: ['Heebo', 'sans-serif'] },
-          colors: {
-            brand: {
-              50: '#eef2ff',
-              100: '#e0e7ff',
-              600: '#3949ab',
-              700: '#283593',
-              800: '#1a237e',
-              900: '#0f1654'
-            }
-          }
-        }
-      }
-    };
-  </script>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      font-family: 'Heebo', sans-serif;
-      background-color: #f4f6fb;
-      color: #1e293b;
-      margin: 0;
-    }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מחולל מערכי שיעור ותוכנית שנתית | זאב ניסים</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap');
+  body {
+    font-family: 'Heebo', 'Segoe UI', Arial, sans-serif;
+    background-color: #f4f6f9;
+    color: #1e293b;
+  }
+  .pe-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+  }
+  .pe-table th, .pe-table td {
+    border: 1px solid #334155;
+    padding: 6px;
+    vertical-align: top;
+    text-align: right;
+  }
+  .pe-table th {
+    background-color: #e2e8f0;
+    color: #0f172a;
+    font-weight: 700;
+    text-align: center;
+  }
+  .pe-table textarea, .pe-table input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    resize: none;
+    outline: none;
+    font-size: 0.82rem;
+    line-height: 1.35;
+  }
+  .pe-table textarea:focus, .pe-table input:focus {
+    background-color: #eff6ff;
+    border-radius: 3px;
+  }
+  .tab-btn {
+    transition: all 0.2s ease;
+  }
+  .tab-btn.active {
+    background-color: #1e3a8a;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(30, 58, 138, 0.25);
+  }
+  .tab-panel {
+    display: none;
+  }
+  .tab-panel.active {
+    display: block;
+    animation: fadeIn 0.25s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes floatLogo {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+  @keyframes growBar {
+    from { width: 0%; }
+  }
+  .info-card {
+    animation: fadeSlideUp 0.45s ease both;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .info-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+  }
+  .float-logo {
+    animation: floatLogo 3.5s ease-in-out infinite;
+  }
+  .timeline-seg {
+    animation: growBar 0.8s ease-out both;
+  }
+  @media print {
+    @page { size: A4 portrait; margin: 6mm; }
+    body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
+    .no-print { display: none !important; }
+    .tab-panel { display: none !important; }
+    .tab-panel.active { display: block !important; }
+    main { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
     .a4-sheet {
-      background: #ffffff;
-      border-radius: 12px;
-      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
-      padding: 24px;
-      margin: 0 auto;
-      max-width: 960px;
-    }
-    .goal-input {
-      width: 100%;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 0.9rem;
-      background: #f8fafc;
-    }
-    .goal-input:focus {
-      outline: none;
-      border-color: #3949ab;
-      background: #ffffff;
-    }
-    .toast-box {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #1a237e;
-      color: #ffffff;
-      padding: 10px 22px;
-      border-radius: 9999px;
-      font-size: 0.92rem;
-      font-weight: 500;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
-      z-index: 9999;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease;
-    }
-    .toast-box.show { opacity: 1; }
-    @media print {
-      @page {
-        size: A4 portrait;
-        margin: 6mm;
-      }
-      html, body {
-        width: 100% !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        background: #ffffff !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
-      .no-print { display: none !important; }
-      main {
-        margin: 0 !important;
-        padding: 0 !important;
-        max-width: 100% !important;
-      }
-      .a4-sheet {
-        box-shadow: none !important;
-        border-radius: 0 !important;
-        border: none !important;
-        padding: 4mm 5mm !important;
-        margin: 0 auto !important;
-        width: 190mm !important;
-        max-width: 190mm !important;
-        max-height: 277mm !important;
-        overflow: hidden !important;
-        font-size: 9.5pt !important;
-        line-height: 1.25 !important;
-        page-break-inside: avoid !important;
-        break-inside: avoid !important;
-      }
-      .a4-sheet h2 { font-size: 14pt !important; margin-bottom: 2px !important; }
-      .a4-sheet h3 { font-size: 10pt !important; margin-bottom: 3px !important; }
-      .a4-sheet table th,
-      .a4-sheet table td {
-        padding: 4px 6px !important;
-        font-size: 9pt !important;
-        line-height: 1.25 !important;
-      }
-      .a4-sheet .goal-input {
-        padding: 2px 4px !important;
-        font-size: 8.5pt !important;
-        line-height: 1.2 !important;
-      }
-      table, tr, td, th {
-        page-break-inside: avoid;
-        break-inside: avoid;
-      }
-      .print-break,
-      .annual-lesson-page {
-        page-break-after: always;
-        break-after: page;
-        page-break-inside: avoid;
-        break-inside: avoid;
-      }
-      .print-break:last-child,
-      .annual-lesson-page:last-child {
-        page-break-after: auto !important;
-        break-after: auto !important;
-      }
-      input, select, textarea {
-        border: none !important;
-        background: transparent !important;
-        padding: 0 !important;
-        resize: none !important;
-        appearance: none !important;
-        -webkit-appearance: none !important;
-      }
-      .border-print {
-        border: 1px solid #94a3b8 !important;
-      }
-    }
-    .pdf-export-clone,
-    .pdf-compact {
-      direction: rtl;
-      text-align: right;
-      font-family: 'Heebo', Arial, sans-serif;
-      background: #ffffff;
-      color: #1e293b;
-      padding: 4px;
-      width: 190mm;
-      max-width: 190mm;
-      box-sizing: border-box;
-      margin: 0 auto;
-    }
-    .pdf-export-clone .a4-sheet,
-    .pdf-compact .a4-sheet {
       box-shadow: none !important;
-      border-radius: 0 !important;
       border: 1px solid #cbd5e1 !important;
-      padding: 4mm 5mm !important;
-      margin: 0 auto !important;
-      width: 190mm !important;
-      max-width: 190mm !important;
+      padding: 6px 8px !important;
+      margin: 0 !important;
+      width: 100% !important;
+      max-width: 100% !important;
       max-height: 277mm !important;
       overflow: hidden !important;
-      font-size: 9pt !important;
-      line-height: 1.22 !important;
+      box-sizing: border-box !important;
       page-break-inside: avoid !important;
       break-inside: avoid !important;
     }
-    .pdf-export-clone table th,
-    .pdf-export-clone table td,
-    .pdf-compact table th,
-    .pdf-compact table td {
-      padding: 4px 6px !important;
-      font-size: 8.8pt !important;
-      line-height: 1.22 !important;
+    .pe-table {
+      font-size: 0.72rem !important;
+      line-height: 1.25 !important;
     }
-    .pdf-export-clone h2,
-    .pdf-compact h2 { font-size: 13.5pt !important; margin: 0 0 2px 0 !important; }
-    .pdf-export-clone h3,
-    .pdf-compact h3 { font-size: 9.5pt !important; margin: 0 0 3px 0 !important; }
-    .pdf-export-clone .print-break,
-    .pdf-export-clone .annual-lesson-page {
-      page-break-after: always;
-      break-after: page;
+    .pe-table th, .pe-table td {
+      padding: 3px 4px !important;
     }
-    .pdf-export-clone .print-break:last-child,
-    .pdf-export-clone .annual-lesson-page:last-child {
-      page-break-after: auto !important;
-      break-after: auto !important;
+    .pe-table th {
+      background-color: #e2e8f0 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
     }
-
-    /* Infographic animations */
-    @keyframes infoFadeSlideUp {
-      0% { opacity: 0; transform: translateY(14px); }
-      100% { opacity: 1; transform: translateY(0); }
+    .annual-page-break {
+      page-break-before: always !important;
+      break-before: page !important;
     }
-    @keyframes infoBarGrow {
-      0% { transform: scaleX(0); opacity: 0.4; }
-      100% { transform: scaleX(1); opacity: 1; }
+    #annual-output {
+      gap: 0 !important;
     }
-    @keyframes infoFloat {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-4px); }
+    #annual-output > .a4-sheet {
+      margin-bottom: 0 !important;
     }
-    @keyframes infoPulseSoft {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.35); }
-      50% { box-shadow: 0 0 0 7px rgba(251, 191, 36, 0); }
-    }
-    .info-anim-item {
-      opacity: 0;
-      animation: infoFadeSlideUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    .info-anim-bar {
-      transform-origin: right center;
-      animation: infoBarGrow 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    .info-anim-float {
-      animation: infoFloat 3s ease-in-out infinite;
-    }
-    .info-card-hover {
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .info-card-hover:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.1);
-    }
-    .info-badge-pulse {
-      animation: infoPulseSoft 2.4s infinite;
-    }
-  </style>
+  }
+</style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Header & Navigation -->
-  <header class="bg-gradient-to-l from-brand-900 via-brand-800 to-brand-700 text-white shadow-lg no-print sticky top-0 z-40">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center font-extrabold text-xl border border-white/25">
-          זנ
+<!-- Header -->
+<header class="bg-white border-b-4 border-blue-900 shadow-sm no-print">
+  <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="flex flex-col items-center px-3 py-1 border border-slate-200 rounded-lg bg-slate-50">
+        <svg width="52" height="20" viewBox="0 0 120 46" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="לוגו זאב ניסים">
+          <rect x="6" y="17" width="8" height="12" rx="2" fill="#0f172a"/>
+          <rect x="17" y="9" width="12" height="28" rx="5" fill="#0f172a"/>
+          <rect x="32" y="3" width="16" height="40" rx="7" fill="#0f172a"/>
+          <rect x="48" y="19" width="24" height="8" rx="2" fill="#0f172a"/>
+          <rect x="72" y="3" width="16" height="40" rx="7" fill="#0f172a"/>
+          <rect x="91" y="9" width="12" height="28" rx="5" fill="#0f172a"/>
+          <rect x="106" y="17" width="8" height="12" rx="2" fill="#0f172a"/>
+        </svg>
+        <span class="text-[10px] font-bold tracking-widest text-slate-900 leading-none mt-0.5">ZEEV NISSIM</span>
+        <span class="text-[8px] text-slate-500 leading-none">personal trainer</span>
+      </div>
+      <div>
+        <h1 class="text-lg sm:text-xl font-extrabold text-blue-900 leading-tight">מחולל מערכי שיעור ותוכנית שנתית</h1>
+        <p class="text-xs text-slate-500">חינוך גופני • עורך: זאב ניסים</p>
+      </div>
+    </div>
+
+    <!-- Global Toolbar -->
+    <div class="flex flex-wrap items-center gap-2">
+      <button id="btn-infographic" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+        🎨 הפק אינפוגרפיקה
+      </button>
+      <button id="btn-export-word" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+        📄 הורד ל-Word
+      </button>
+      <button id="btn-download-pdf" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-bold bg-blue-900 hover:bg-blue-800 text-white shadow-sm transition">
+        🖨️ הורד / שמור PDF
+      </button>
+    </div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <nav class="max-w-7xl mx-auto px-4 pt-2 flex flex-wrap gap-2">
+    <button class="tab-btn active px-4 py-2 rounded-t-lg text-xs sm:text-sm font-bold bg-slate-200 text-slate-700" data-tab="single">
+      מערך שיעור בודד
+    </button>
+    <button class="tab-btn px-4 py-2 rounded-t-lg text-xs sm:text-sm font-bold bg-slate-200 text-slate-700" data-tab="annual">
+      תוכנית הוראה שנתית
+    </button>
+    <button class="tab-btn px-4 py-2 rounded-t-lg text-xs sm:text-sm font-bold bg-slate-200 text-slate-700" data-tab="crossfit">
+      אימוני קרוספיט
+    </button>
+    <button class="tab-btn px-4 py-2 rounded-t-lg text-xs sm:text-sm font-bold bg-slate-200 text-slate-700" data-tab="ai">
+      ✨ הפקה מהרשת (AI)
+    </button>
+  </nav>
+</header>
+
+<main class="max-w-7xl w-full mx-auto px-4 py-5 flex-1">
+
+  <!-- TAB 1: SINGLE LESSON PLAN -->
+  <section id="panel-single" class="tab-panel active">
+    <div class="bg-white rounded-xl border border-slate-200 p-4 mb-4 shadow-sm no-print">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+        <div>
+          <label class="block text-xs font-bold text-blue-900 mb-1">נושא השיעור</label>
+          <select id="single-topic" class="w-full border border-slate-300 rounded-lg p-2 text-sm bg-white"></select>
         </div>
         <div>
-          <h1 class="text-lg sm:text-xl font-bold leading-tight">מחולל מערכי שיעור ותוכנית שנתית - זאב ניסים</h1>
-          <p class="text-xs text-indigo-100">חינוך גופני • תכנון פדגוגי • התאמה לציוד • ייצוא ל-Word ו-PDF</p>
+          <label class="block text-xs font-bold text-blue-900 mb-1">מספר שיעור ביחידה (ייחודי 1–8)</label>
+          <select id="single-lesson-num" class="w-full border border-slate-300 rounded-lg p-2 text-sm bg-white">
+            <option value="1">שיעור 1</option>
+            <option value="2">שיעור 2</option>
+            <option value="3">שיעור 3</option>
+            <option value="4">שיעור 4</option>
+            <option value="5">שיעור 5</option>
+            <option value="6">שיעור 6</option>
+            <option value="7">שיעור 7</option>
+            <option value="8">שיעור 8</option>
+          </select>
         </div>
-      </div>
-
-      <!-- Navigation Tabs -->
-      <nav class="flex flex-wrap gap-2" role="tablist" aria-label="תפריט ראשי">
-        <button type="button" data-tab="single" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition bg-white text-brand-800 shadow">
-          מערך שיעור בודד
-        </button>
-        <button type="button" data-tab="annual" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition bg-white/15 text-white hover:bg-white/25">
-          תוכנית הוראה שנתית
-        </button>
-        <button type="button" data-tab="crossfit" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition bg-white/15 text-white hover:bg-white/25">
-          אימוני קרוספיט
-        </button>
-      </nav>
-    </div>
-  </header>
-
-  <!-- Main Content -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-6">
-
-    <!-- Global Toolbar (Export / Backup) -->
-    <div class="no-print bg-white rounded-2xl shadow-sm border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex flex-wrap gap-2">
-        <button type="button" id="btn-export-word" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition shadow-sm">
-          הורד ל-Word (.doc)
-        </button>
-        <button type="button" id="btn-download-pdf" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition shadow-sm">
-          הורד / שמור PDF
-        </button>
-        <button type="button" id="btn-show-infographic" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold transition shadow-sm">
-          הפק אינפוגרפיקה
-        </button>
-        <button type="button" id="btn-save-current" class="px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-brand-800 border border-indigo-200 text-sm font-semibold transition">
-          שמור בזיכרון המקומי
-        </button>
-      </div>
-    </div>
-
-    <!-- ========================================================= -->
-    <!-- TAB 1: SINGLE LESSON PLAN EDITOR                          -->
-    <!-- ========================================================= -->
-    <section id="tab-single" class="tab-panel active space-y-5">
-      <!-- Controls Card -->
-      <div class="no-print bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
-          <h2 class="text-lg font-bold text-brand-800">הגדרות מערך שיעור בודד</h2>
-          <button type="button" id="btn-generate-lesson" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow transition">
-            צור מערך ייחודי
-          </button>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          <div>
-            <label for="s-grade" class="block text-xs font-semibold text-slate-600 mb-1">שכבת גיל / כיתה</label>
-            <select id="s-grade" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-600">
-              <option value="א'-ב'">כיתות א'-ב'</option>
-              <option value="ג'-ד'">כיתות ג'-ד'</option>
-              <option value="ה'-ו'" selected>כיתות ה'-ו'</option>
-              <option value="ז'-ט'">כיתות ז'-ט'</option>
-              <option value="י'-י&quot;ב">כיתות י'-י"ב</option>
-            </select>
-          </div>
-          <div>
-            <label for="s-topic" class="block text-xs font-semibold text-slate-600 mb-1">נושא השיעור</label>
-            <select id="s-topic" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-600">
-              <option value="כדורסל">כדורסל</option>
-              <option value="כדורעף">כדורעף</option>
-              <option value="כדורגל">כדורגל</option>
-              <option value="אתלטיקה">אתלטיקה</option>
-              <option value="התעמלות">התעמלות</option>
-              <option value="משחקי תנועה">משחקי תנועה</option>
-              <option value="סולם שוודי">סולם שוודי</option>
-              <option value="כושר גופני">כושר גופני</option>
-            </select>
-          </div>
-          <div>
-            <label for="s-lesson-num" class="block text-xs font-semibold text-slate-600 mb-1">מספר שיעור ביחידה (1–8)</label>
-            <select id="s-lesson-num" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-600">
-              <option value="1">שיעור 1</option>
-              <option value="2">שיעור 2</option>
-              <option value="3">שיעור 3</option>
-              <option value="4">שיעור 4</option>
-              <option value="5">שיעור 5</option>
-              <option value="6">שיעור 6</option>
-              <option value="7">שיעור 7</option>
-              <option value="8">שיעור 8</option>
-            </select>
-          </div>
-          <div>
-            <label for="s-duration" class="block text-xs font-semibold text-slate-600 mb-1">משך השיעור</label>
-            <select id="s-duration" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-600">
-              <option value="45" selected>45 דקות</option>
-              <option value="90">90 דקות (כפול)</option>
-            </select>
-          </div>
-          <div>
-            <label for="s-teacher" class="block text-xs font-semibold text-slate-600 mb-1">שם המורה</label>
-            <input type="text" id="s-teacher" value="זאב ניסים" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-600" />
-          </div>
-        </div>
-
-        <div class="mt-3">
-          <label for="s-equipment" class="block text-xs font-semibold text-slate-600 mb-1">ציוד נדרש (המערך יותאם ישירות לציוד שנרשם כאן)</label>
-          <input type="text" id="s-equipment" value="15 כדורי סל, 12 קונוסים, 6 סלי משחק" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-600" />
-        </div>
-      </div>
-
-      <!-- Printable A4 Single Lesson Sheet -->
-      <div id="lesson-print-area" class="a4-sheet border border-slate-200">
-        <!-- Sheet Header -->
-        <div class="border-b-2 border-brand-800 pb-2 mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div>
-            <h2 class="text-xl font-extrabold text-brand-900">מערך שיעור – להוראת חינוך גופני</h2>
-            <p id="sheet-subtitle" class="text-xs font-medium text-brand-700"></p>
-          </div>
-          <div class="text-xs text-slate-700 sm:text-left">
-            <div><strong>מורה / סטודנט/ית:</strong> <span id="sheet-teacher">זאב ניסים</span></div>
-            <div><strong>תאריך יום הוראה:</strong> <span id="sheet-date"></span></div>
-          </div>
-        </div>
-
-        <!-- Header Metadata Grid matching PDF -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 mb-2 text-xs">
-          <div class="bg-slate-50 border border-slate-200 rounded p-1.5 border-print">
-            <span class="font-bold">הסטודנט/ית:</span> <span id="meta-student">זאב ניסים</span>
-          </div>
-          <div class="bg-slate-50 border border-slate-200 rounded p-1.5 border-print">
-            <span class="font-bold">תאריך יום הוראה:</span> <span id="meta-date"></span>
-          </div>
-          <div class="bg-slate-50 border border-slate-200 rounded p-1.5 border-print">
-            <span class="font-bold">בית ספר:</span> <input type="text" id="meta-school" value="בית ספר" class="bg-transparent border-none p-0 text-xs w-28 focus:outline-none" />
-          </div>
-          <div class="bg-slate-50 border border-slate-200 rounded p-1.5 border-print">
-            <span class="font-bold">כיתה:</span> <span id="meta-grade"></span>
-          </div>
-          <div class="bg-slate-50 border border-slate-200 rounded p-1.5 border-print">
-            <span class="font-bold">מספר הלומדים:</span> <input type="text" id="meta-count" value="25" class="bg-transparent border-none p-0 text-xs w-12 focus:outline-none" />
-          </div>
-          <div class="bg-slate-50 border border-slate-200 rounded p-1.5 border-print">
-            <span class="font-bold">מיקום:</span> <input type="text" id="meta-location" value="אולם ספורט / מגרש" class="bg-transparent border-none p-0 text-xs w-32 focus:outline-none" />
-          </div>
-          <div class="col-span-2 sm:col-span-3 bg-indigo-50/50 border border-indigo-200 rounded p-1.5 border-print">
-            <span class="font-bold text-brand-900">נושא השיעור:</span> <span id="meta-topic" class="font-semibold"></span> (<span id="meta-num"></span> • <span id="meta-duration"></span>)
-          </div>
-        </div>
-
-        <!-- Goals & Skills Block matching PDF -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mb-2 text-xs">
-          <div class="border border-slate-200 rounded p-1.5 bg-slate-50/50 border-print">
-            <div class="font-bold text-brand-800 mb-0.5">מטרת ההוראה:</div>
-            <input type="text" id="g-teach-1" class="goal-input" />
-          </div>
-          <div class="border border-slate-200 rounded p-1.5 bg-slate-50/50 border-print">
-            <div class="font-bold text-emerald-800 mb-0.5">מטרה אופרטיבית:</div>
-            <input type="text" id="g-op-1" class="goal-input" />
-          </div>
-          <div class="border border-slate-200 rounded p-1.5 bg-slate-50/50 border-print">
-            <div class="font-bold text-sky-800 mb-0.5">מיומנויות תוך אישיות ובינאישיות:</div>
-            <input type="text" id="g-teach-2" class="goal-input" />
-          </div>
-          <div class="border border-slate-200 rounded p-1.5 bg-slate-50/50 border-print">
-            <div class="font-bold text-amber-800 mb-0.5">מיומנויות קוגניטיביות:</div>
-            <input type="text" id="g-cog-1" class="goal-input" />
-          </div>
-          <div class="col-span-1 sm:col-span-2 border border-indigo-200 rounded p-1.5 bg-indigo-50/40 border-print">
-            <span class="font-bold text-brand-900">הציוד והעזרים הדרושים לשיעור: </span>
-            <span id="meta-equipment" class="font-medium text-slate-900"></span>
-          </div>
-        </div>
-
-        <!-- Hidden extra inputs kept for backward compatibility with infographic -->
-        <div class="hidden">
-          <input type="text" id="g-teach-3" />
-          <input type="text" id="g-op-2" />
-          <input type="text" id="g-op-3" />
-          <input type="text" id="g-cog-2" />
-          <input type="text" id="g-cog-3" />
-        </div>
-
-        <!-- 5-Column Lesson Phases Table -->
-        <div class="overflow-x-auto">
-          <table class="w-full border-collapse text-[11px]">
-            <thead>
-              <tr class="bg-brand-800 text-white">
-                <th class="border border-brand-800 p-1.5 text-center w-[12%]">חלק / זמן</th>
-                <th class="border border-brand-800 p-1.5 text-right w-[27%]">פירוט ברמת הביצוע</th>
-                <th class="border border-brand-800 p-1.5 text-right w-[21%]">מטרת המשימה (בתוך המטרה האופרטיבית) / אפיונים</th>
-                <th class="border border-brand-800 p-1.5 text-right w-[20%]">ידע והבנה / שאלות מנחות / בודקות</th>
-                <th class="border border-brand-800 p-1.5 text-right w-[20%]">ארגון הלמידה / בטיחות / מוגנות</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td class="border border-slate-300 p-1.5 font-bold bg-slate-100 text-center align-top">פתיחה<br /><span id="time-open">3</span> דק'</td>
-                <td class="border border-slate-300 p-1 align-top"><textarea id="phase-open" rows="2" class="w-full text-[11px] bg-transparent focus:outline-none p-0.5"></textarea></td>
-                <td class="border border-slate-300 p-1 align-top"><textarea id="task-open" rows="2" class="w-full text-[11px] bg-transparent focus:outline-none p-0.5"></textarea></td>
-                <td class="border border-slate-300 p-1 align-top"><textarea id="know-open" rows="2" class="w-full text-[11px] bg-transparent focus:outline-none p-0.5"></textarea></td>
-                <td class="border border-slate-300 p-1 align-top"><textarea id="org-open" rows="2" class="w-full text-[11px] bg-transparent focus:outline-none p-0.5"></textarea></td>
-              </tr>
-              <tr>
-                <td class="border border-slate-300 p-1.5 font-bold bg-indigo-50/60 text-center align-top">מכין<br /><span id="time-warm">7</span> דק'</td>
-                <td class="border border-slate-300 p-1 align-top"><textarea id="phase-warm" rows="2" class="w-full text-[11px] bg-transparent focus:outline-none p-0.5"></textarea></td>
-                <td class="border border-slate-300 p-1 align-top"><textarea id="task-warm" rows="2" class="w-full text-[11px] bg-transparent focus:outline-none p-0.5"></textarea></td>
-                <td class="border border-slate-300 p-1 align-top"><textarea id="know-warm" rows="2" class="w-full text-[11px] bg-transparent focus:outline-none p-0.5"></textarea></td>
-                <td class="border border-slate-300 p-1 align-top"><textarea id="org-warm" rows="2" class="w-full text-[11px] bg-transparent focus:outline-none p-0.5"></textarea></td>
-              </tr>
-              <tr>
-                <td class="border border-slate-300 p-1.5 font-bold bg-emerald-50/60 text-center align-top">עיקרי<br /><span id="time-main">20</span> דק'</td>
-                <td class="border border-slate-300 p-1 align-top"><textarea id="phase-main" rows="3" class="w-full text-[11px] bg-transparent focus:outline-none p-0.5"></textarea></td>
-                <td class="border border-slate-300 p-1 align-top"><textarea id="task-main" rows="3" class="w-full text-[11px] bg-transparent focus:outline-none p-0.5"></textarea></td>
-                <td class="border border-slate-300 p-1 align-top"><textarea id="know-main" rows="3" class="w-full text-[11px] bg-transparent focus:outline-none p-0.5"></textarea></td>
-                <td class="border border-slate-300 p-1 align-top"><textarea id="org-main" rows="3" class="w-full text-[11px] bg-transparent focus:outline-none p-0.5"></textarea></td>
-              </tr>
-              <tr>
-                <td class="border border-slate-300 p-1.5 font-bold bg-amber-50/60 text-center align-top">מסיים<br /><span id="time-close">8</span> דק'</td>
-                <td class="border border-slate-300 p-1 align-top"><textarea id="phase-close" rows="2" class="w-full text-[11px] bg-transparent focus:outline-none p-0.5"></textarea></td>
-                <td class="border border-slate-300 p-1 align-top"><textarea id="task-close" rows="2" class="w-full text-[11px] bg-transparent focus:outline-none p-0.5"></textarea></td>
-                <td class="border border-slate-300 p-1 align-top"><textarea id="know-close" rows="2" class="w-full text-[11px] bg-transparent focus:outline-none p-0.5"></textarea></td>
-                <td class="border border-slate-300 p-1 align-top"><textarea id="org-close" rows="2" class="w-full text-[11px] bg-transparent focus:outline-none p-0.5"></textarea></td>
-              </tr>
-              <tr>
-                <td class="border border-slate-300 p-1.5 font-bold bg-rose-50/60 text-center align-top">סיכום השיעור<br /><span id="time-summary">5</span> דק'</td>
-                <td class="border border-slate-300 p-1 align-top"><textarea id="phase-summary" rows="2" class="w-full text-[11px] bg-transparent focus:outline-none p-0.5"></textarea></td>
-                <td class="border border-slate-300 p-1 align-top"><textarea id="task-summary" rows="2" class="w-full text-[11px] bg-transparent focus:outline-none p-0.5"></textarea></td>
-                <td class="border border-slate-300 p-1 align-top"><textarea id="know-summary" rows="2" class="w-full text-[11px] bg-transparent focus:outline-none p-0.5"></textarea></td>
-                <td class="border border-slate-300 p-1 align-top"><textarea id="org-summary" rows="2" class="w-full text-[11px] bg-transparent focus:outline-none p-0.5"></textarea></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <!-- Bottom Evaluation Boxes matching PDF -->
-        <div class="grid grid-cols-1 gap-1.5 mt-2 text-xs">
-          <div class="border border-slate-300 rounded p-1.5 border-print">
-            <span class="font-bold">הישג מצופה – דרכי הערכה וקריטריונים לשיעור זה (צפייה): </span>
-            <input type="text" id="meta-assessment" class="w-full bg-transparent border-none p-0 text-xs focus:outline-none" />
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-            <div class="border border-slate-300 rounded p-1.5 border-print">
-              <div class="font-bold">המלצות לשיעור הבא:</div>
-              <textarea id="meta-next" rows="1" class="w-full bg-transparent border-none p-0 text-xs focus:outline-none"></textarea>
-            </div>
-            <div class="border border-slate-300 rounded p-1.5 border-print">
-              <div class="font-bold">רפלקציה:</div>
-              <textarea id="meta-reflection" rows="1" class="w-full bg-transparent border-none p-0 text-xs focus:outline-none"></textarea>
-            </div>
-          </div>
-        </div>
-
-        <!-- Footer signature -->
-        <div class="mt-2 pt-1.5 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500">
-          <span>מחולל מערכי שיעור בחינוך גופני • זאב ניסים</span>
-          <span>סה"כ זמן שיעור: <strong id="total-time-label">43</strong> דקות</span>
-        </div>
-      </div>
-
-      <!-- Saved Lessons List -->
-      <div class="no-print bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
-        <h3 class="text-sm font-bold text-slate-800 mb-3">מערכים שמורים בזיכרון המקומי</h3>
-        <div id="saved-lessons-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-sm"></div>
-      </div>
-    </section>
-
-    <!-- ========================================================= -->
-    <!-- TAB 2: ANNUAL CURRICULUM GENERATOR                        -->
-    <!-- ========================================================= -->
-    <section id="tab-annual" class="tab-panel space-y-5">
-      <div class="no-print bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
-          <div>
-            <h2 class="text-lg font-bold text-brand-800">מחולל תוכנית הוראה שנתית (8 שיעורים ייחודיים לכל יחידה)</h2>
-            <p class="text-xs text-slate-500">בחר נושאים וציוד ליצירת חוברת מערכים מלאה שבה כל שיעור שונה וייחודי.</p>
-          </div>
-          <button type="button" id="btn-generate-annual" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow transition">
-            הפק תוכנית שנתית מלאה
-          </button>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
-          <div>
-            <label for="a-grade" class="block text-xs font-semibold text-slate-600 mb-1">שכבת גיל</label>
-            <select id="a-grade" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
-              <option value="א'-ב'">כיתות א'-ב'</option>
-              <option value="ג'-ד'">כיתות ג'-ד'</option>
-              <option value="ה'-ו'" selected>כיתות ה'-ו'</option>
-              <option value="ז'-ט'">כיתות ז'-ט'</option>
-              <option value="י'-י&quot;ב">כיתות י'-י"ב</option>
-            </select>
-          </div>
-          <div>
-            <label for="a-duration" class="block text-xs font-semibold text-slate-600 mb-1">משך כל שיעור</label>
-            <select id="a-duration" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
-              <option value="45" selected>45 דקות</option>
-              <option value="90">90 דקות</option>
-            </select>
-          </div>
-          <div>
-            <label for="a-year" class="block text-xs font-semibold text-slate-600 mb-1">שנת לימודים</label>
-            <input type="text" id="a-year" value="תשפ&quot;ז" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white" />
-          </div>
-        </div>
-
         <div>
-          <span class="block text-xs font-semibold text-slate-600 mb-2">בחר יחידות לימוד (8 שיעורים ייחודיים לכל יחידה):</span>
-          <div id="annual-topics-checkboxes" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm"></div>
+          <label class="block text-xs font-bold text-blue-900 mb-1">ציוד נבחר לשיעור</label>
+          <input id="single-equip-input" type="text" class="w-full border border-slate-300 rounded-lg p-2 text-sm" placeholder="לדוגמה: כדורי סל, קונוסים, גופיות">
         </div>
-      </div>
-
-      <!-- Annual Output Container -->
-      <div id="annual-output" class="space-y-6"></div>
-    </section>
-
-    <!-- ========================================================= -->
-    <!-- TAB 3: CROSSFIT MODULE                                    -->
-    <!-- ========================================================= -->
-    <section id="tab-crossfit" class="tab-panel space-y-5">
-      <div class="no-print bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
-          <h2 class="text-lg font-bold text-brand-800">מחולל אימוני קרוספיט מותאמים (WOD)</h2>
-          <button type="button" id="btn-generate-wod" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow transition">
-            צור אימון קרוספיט חדש
+        <div class="flex gap-2">
+          <button id="btn-generate-lesson" class="flex-1 bg-blue-900 hover:bg-blue-800 text-white font-bold py-2 px-3 rounded-lg text-sm transition">
+            ⚡ צור מערך ייחודי
+          </button>
+          <button id="btn-reset-lesson" type="button" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-2 px-3 rounded-lg text-sm transition" title="איפוס למערך חדש">
+            ↺ חדש
           </button>
         </div>
+      </div>
+    </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label for="cf-group" class="block text-xs font-semibold text-slate-600 mb-1">קהל יעד</label>
-            <select id="cf-group" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-600">
-              <option value="kids">ילדים</option>
-              <option value="adults" selected>מבוגרים</option>
-              <option value="seniors">אזרחים ותיקים</option>
-            </select>
-          </div>
-          <div>
-            <label for="cf-format" class="block text-xs font-semibold text-slate-600 mb-1">פורמט אימון</label>
-            <select id="cf-format" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-600">
-              <option value="AMRAP">AMRAP (כמה שיותר סיבובים בזמן)</option>
-              <option value="EMOM">EMOM (סט בכל דקה עגולה)</option>
-              <option value="FOR_TIME">For Time (לסיום בזמן המהיר ביותר)</option>
-            </select>
-          </div>
-          <div>
-            <label for="cf-equip" class="block text-xs font-semibold text-slate-600 mb-1">ציוד זמין</label>
-            <input type="text" id="cf-equip" value="משקל גוף, מזרנים, קונוסים" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white" />
-          </div>
+    <div id="single-export-area" class="a4-sheet bg-white rounded-lg border border-slate-300 p-4 sm:p-6 shadow-sm">
+      <div class="flex justify-between items-center border-b-2 border-slate-900 pb-2 mb-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">מערך שיעור – להוראת חינוך גופני</h2>
+          <p class="text-xs text-slate-600">עורך: זאב ניסים • סה"כ זמן שיעור: <span id="total-time-label" class="font-bold">43 דק'</span></p>
+        </div>
+        <div class="text-center">
+          <div class="text-xs font-extrabold tracking-widest text-slate-900">ZEEV NISSIM</div>
+          <div class="text-[9px] text-slate-500">personal trainer</div>
         </div>
       </div>
 
-      <!-- CrossFit Printable Sheet -->
-      <div id="crossfit-sheet" class="a4-sheet border border-slate-200">
-        <div class="border-b-2 border-brand-800 pb-3 mb-4 flex items-center justify-between">
-          <div>
-            <h2 id="cf-title" class="text-xl font-extrabold text-brand-900">אימון קרוספיט מותאם</h2>
-            <p id="cf-meta" class="text-sm text-brand-700 font-medium"></p>
-          </div>
-          <span class="px-3 py-1 rounded-full bg-indigo-50 text-brand-800 text-xs font-bold border border-indigo-200">זאב ניסים</span>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-3 text-xs">
+        <div class="border-b border-dashed border-slate-400 pb-1 flex gap-1">
+          <strong>הסטודנט/ית:</strong><input id="lp-teacher" type="text" value="זאב ניסים" class="w-full outline-none bg-transparent">
         </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="border border-slate-200 rounded-xl p-4 bg-indigo-50/40">
-            <h3 class="font-bold text-brand-800 mb-2">1. חימום והפעלה (8–10 דק')</h3>
-            <div id="cf-warmup" class="text-sm space-y-1.5 text-slate-800 whitespace-pre-line"></div>
-          </div>
-          <div class="border border-slate-200 rounded-xl p-4 bg-emerald-50/40">
-            <h3 class="font-bold text-emerald-800 mb-2">2. חלק עיקרי – WOD</h3>
-            <div id="cf-main" class="text-sm space-y-1.5 text-slate-800 whitespace-pre-line"></div>
-          </div>
-          <div class="border border-slate-200 rounded-xl p-4 bg-amber-50/40">
-            <h3 class="font-bold text-amber-800 mb-2">3. שחרור ומתיחות (5–8 דק')</h3>
-            <div id="cf-cool" class="text-sm space-y-1.5 text-slate-800 whitespace-pre-line"></div>
-          </div>
+        <div class="border-b border-dashed border-slate-400 pb-1 flex gap-1">
+          <strong>תאריך יום הוראה:</strong><input id="lp-date" type="date" class="w-full outline-none bg-transparent">
+        </div>
+        <div class="border-b border-dashed border-slate-400 pb-1 flex gap-1">
+          <strong>בית ספר:</strong><input id="lp-school" type="text" placeholder="שם ביה"ס" class="w-full outline-none bg-transparent">
+        </div>
+        <div class="border-b border-dashed border-slate-400 pb-1 flex gap-1">
+          <strong>כיתה:</strong><input id="lp-grade" type="text" value="ו'-ח'" class="w-full outline-none bg-transparent">
+        </div>
+        <div class="border-b border-dashed border-slate-400 pb-1 flex gap-1">
+          <strong>מספר הלומדים:</strong><input id="lp-count" type="number" value="25" class="w-full outline-none bg-transparent">
+        </div>
+        <div class="border-b border-dashed border-slate-400 pb-1 flex gap-1">
+          <strong>מיקום:</strong><input id="lp-location" type="text" value="אולם ספורט / מגרש" class="w-full outline-none bg-transparent">
         </div>
       </div>
-    </section>
 
-    <!-- ========================================================= -->
-    <!-- INFOGRAPHIC MODAL OVERLAY                                 -->
-    <!-- ========================================================= -->
-    <div id="infographic-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
-      <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
-        <!-- Modal Header -->
-        <div class="px-5 py-3 bg-brand-900 text-white flex items-center justify-between gap-3">
-          <h3 class="font-bold text-base sm:text-lg">תצוגת אינפוגרפיקה – מערך שיעור</h3>
-          <div class="flex items-center gap-2">
-            <button type="button" id="btn-download-infographic-pdf" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-bold transition shadow">
-              הורד כ-PDF
-            </button>
-            <button type="button" id="btn-close-infographic" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-semibold transition">
-              סגור ×
-            </button>
-          </div>
+      <div class="space-y-1.5 mb-3 text-xs">
+        <div class="bg-slate-50 border border-slate-300 rounded p-1.5 flex flex-col sm:flex-row gap-1">
+          <strong class="whitespace-nowrap min-w-[170px]">נושא השיעור:</strong>
+          <input id="lp-subject" type="text" class="w-full bg-transparent outline-none font-semibold text-blue-900">
         </div>
+        <div class="bg-slate-50 border border-slate-300 rounded p-1.5 flex flex-col sm:flex-row gap-1">
+          <strong class="whitespace-nowrap min-w-[170px]">מטרת ההוראה:</strong>
+          <textarea id="lp-goal-teach" rows="1" class="w-full bg-transparent outline-none resize-none"></textarea>
+        </div>
+        <div class="bg-slate-50 border border-slate-300 rounded p-1.5 flex flex-col sm:flex-row gap-1">
+          <strong class="whitespace-nowrap min-w-[170px]">מטרה אופרטיבית:</strong>
+          <textarea id="lp-goal-op" rows="1" class="w-full bg-transparent outline-none resize-none"></textarea>
+        </div>
+        <div class="bg-slate-50 border border-slate-300 rounded p-1.5 flex flex-col sm:flex-row gap-1">
+          <strong class="whitespace-nowrap min-w-[170px]">מיומנויות קוגניטיביות:</strong>
+          <textarea id="lp-goal-cog" rows="1" class="w-full bg-transparent outline-none resize-none"></textarea>
+        </div>
+        <div class="bg-slate-50 border border-slate-300 rounded p-1.5 flex flex-col sm:flex-row gap-1">
+          <strong class="whitespace-nowrap min-w-[170px]">מיומנויות תוך אישיות ובינאישיות:</strong>
+          <textarea id="lp-soft-skills" rows="1" class="w-full bg-transparent outline-none resize-none"></textarea>
+        </div>
+        <div class="bg-slate-50 border border-slate-300 rounded p-1.5 flex flex-col sm:flex-row gap-1">
+          <strong class="whitespace-nowrap min-w-[170px]">הציוד והעזרים הדרושים לשיעור:</strong>
+          <textarea id="lp-equipment" rows="1" class="w-full bg-transparent outline-none resize-none"></textarea>
+        </div>
+      </div>
 
-        <!-- Infographic Content Area -->
-        <div class="p-4 sm:p-6 overflow-y-auto bg-slate-100">
-          <div id="infographic-canvas" class="bg-white rounded-2xl shadow-md overflow-hidden border border-slate-200 max-w-3xl mx-auto" dir="rtl">
-            <!-- Dynamically populated by renderLessonInfographic() -->
+      <div class="overflow-x-auto">
+        <table class="pe-table">
+          <thead>
+            <tr>
+              <th style="width:12%">חלק / זמן</th>
+              <th style="width:28%">פירוט ברמת הביצוע</th>
+              <th style="width:20%">מטרת המשימה (בתוך המטרה האופרטיבית) / אפיונים</th>
+              <th style="width:20%">ידע והבנה / שאלות מנחות / בודקות</th>
+              <th style="width:20%">ארגון הלמידה / בטיחות / מוגנות</th>
+            </tr>
+          </thead>
+          <tbody id="lp-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="mt-3 space-y-1.5 text-xs">
+        <div class="border border-slate-700 p-2 rounded-sm">
+          <strong>הישג מצופה – דרכי הערכה וקריטריונים לשיעור זה: צפייה</strong>
+          <textarea id="lp-assessment" rows="1" class="w-full bg-transparent outline-none resize-none mt-1"></textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div class="border border-slate-700 p-2 rounded-sm">
+            <strong>המלצות לשיעור הבא:</strong>
+            <textarea id="lp-next" rows="1" class="w-full bg-transparent outline-none resize-none mt-1"></textarea>
+          </div>
+          <div class="border border-slate-700 p-2 rounded-sm">
+            <strong>רפלקציה:</strong>
+            <textarea id="lp-reflection" rows="1" class="w-full bg-transparent outline-none resize-none mt-1"></textarea>
           </div>
         </div>
       </div>
     </div>
-  </main>
+  </section>
 
-  <!-- Toast Notification -->
-  <div id="toast" class="toast-box no-print" role="status" aria-live="polite"></div>
+  <!-- TAB 2: ANNUAL PLAN -->
+  <section id="panel-annual" class="tab-panel">
+    <div class="bg-white rounded-xl border border-slate-200 p-4 mb-4 shadow-sm no-print">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <div>
+          <h3 class="text-sm font-extrabold text-blue-900">הפקת תוכנית הוראה שנתית או נושא שלם (8 שיעורים מדורגים לכל נושא)</h3>
+          <p class="text-[11px] text-slate-500 mt-0.5">תוכל לסמן נושא אחד בלבד (למשל כדורגל – 8 שיעורים: מסירה, בעיטה, נגיחה ועוד) או מספר יחידות לחוברת שנתית.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-annual-select-all" type="button" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-2 px-3 rounded-lg text-xs transition">
+            בחר הכל
+          </button>
+          <button id="btn-annual-clear-all" type="button" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-2 px-3 rounded-lg text-xs transition">
+            נקה בחירה
+          </button>
+          <button id="btn-generate-annual" class="bg-blue-900 hover:bg-blue-800 text-white font-bold py-2 px-5 rounded-lg text-sm transition">
+            📚 הפק תוכנית / נושא שלם
+          </button>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 mb-3">
+        <div class="flex items-center gap-2 bg-blue-50 border border-blue-200 rounded-lg p-2">
+          <label for="annual-single-topic-quick" class="text-xs font-bold text-blue-900 whitespace-nowrap">הפקה מהירה של נושא שלם (8 שיעורים):</label>
+          <select id="annual-single-topic-quick" class="flex-1 border border-blue-300 rounded p-1.5 text-xs bg-white"></select>
+          <button id="btn-generate-single-unit" type="button" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-1.5 px-3 rounded text-xs whitespace-nowrap transition">
+            הפק 8 שיעורים
+          </button>
+        </div>
+      </div>
+      <div id="annual-checkboxes" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-xs"></div>
+    </div>
+    <div id="annual-output" class="space-y-6"></div>
+  </section>
 
-  <script>
-    (function () {
-      const STORAGE_KEY = 'pe_planner_v2_lessons';
-      let activeTab = 'single';
+  <!-- TAB 3: CROSSFIT -->
+  <section id="panel-crossfit" class="tab-panel">
+    <div class="bg-white rounded-xl border border-slate-200 p-4 mb-4 shadow-sm no-print">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+        <div>
+          <label class="block text-xs font-bold text-blue-900 mb-1">קבוצת גיל</label>
+          <select id="cf-group" class="w-full border border-slate-300 rounded-lg p-2 text-sm bg-white">
+            <option value="kids">ילדים ונוער (טכניקה ומשחקיות)</option>
+            <option value="adults" selected>בוגרים (רמה מלאה / בינונית)</option>
+            <option value="seniors">גיל שלישי (מותאם לבטיחות)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-blue-900 mb-1">פורמט אימון</label>
+          <select id="cf-format" class="w-full border border-slate-300 rounded-lg p-2 text-sm bg-white">
+            <option value="AMRAP">AMRAP (מקסימום סבבים בזמן קצוב)</option>
+            <option value="EMOM">EMOM (תרגיל חדש בכל דקה)</option>
+            <option value="FOR_TIME">FOR TIME (השלמת משימות לזמן)</option>
+          </select>
+        </div>
+        <div>
+          <button id="btn-generate-wod" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-2 px-4 rounded-lg text-sm transition">
+            🔥 צור אימון קרוספיט
+          </button>
+        </div>
+      </div>
+    </div>
+    <div id="cf-export-area" class="a4-sheet bg-white rounded-lg border border-slate-300 p-5 shadow-sm"></div>
+  </section>
 
-      // ============================================================
-      // 1. DATA & UNIQUE LESSON GENERATOR
-      // ============================================================
-      const TOPIC_DATA = {
-        'כדורסל': {
-          defaultEquip: '15 כדורי סל, 12 קונוסים, 6 סלי משחק',
-          subs: ['כדרור ושליטה בכדור', 'מסירות חזה והקפצה', 'קליעה מהמקום וצעד וחצי', 'עצירה ושיווי משקל', 'תנועה ללא כדור', 'הגנה אישית בסיסית', 'משחקוני 3X3', 'טורניר וסיכום יחידה']
-        },
-        'כדורעף': {
-          defaultEquip: '12 כדורי עף, 1 רשת, 8 קונוסים',
-          subs: ['אצבעות והקפצה למעלה', 'מסירת אמות (בוקס)', 'הגשה תחתית', 'קבלת הגשה ותנועה', 'שמירת כדור באוויר', 'חסימה והתמצאות ליד רשת', 'משחקוני 3X3 ו-4X4', 'טורניר ושיפוט עצמי']
-        },
-        'כדורגל': {
-          defaultEquip: '15 כדורי רגל, 12 קונוסים, 4 שערים קטנים',
-          subs: ['שליטה והובלת כדור', 'מסירה ועצירה בפנימית', 'בעיטה למטרה', 'כדרור ושינוי כיוון', 'תנועה לשטח פנוי', 'הגנה וסגירת קווי מסירה', 'משחקונים קטנים 4X4', 'טורניר וסיכום']
-        },
-        'אתלטיקה': {
-          defaultEquip: '12 קונוסים, 4 משוכות נמוכות, שעון עצר',
-          subs: ['טכניקת ריצה נכונה', 'זינוק קצר וספרינטים', 'ריצת שליחים והחלפת מקל', 'ריצת סבולת וקצב', 'קפיצה לרוחק ונחיתה', 'מעבר משוכות נמוכות', 'זריקה/הדיפה בסיסית', 'קרב-רב אתלטי מסכם']
-        },
-        'התעמלות': {
-          defaultEquip: '8 מזרני התעמלות, 2 ספסלים שוודיים',
-          subs: ['יציבה ובלימת נפילות', 'גלגול לפנים', 'גלגול לאחור', 'מצבי תמיכה ונר', 'שיווי משקל על ספסל', 'קפיצות וניתורים', 'חיבור רצף תנועתי', 'הצגת רצף מסכם']
-        },
-        'משחקי תנועה': {
-          defaultEquip: '10 כדורים רכים, 10 חישוקים, 12 קונוסים',
-          subs: ['התמצאות במרחב', 'תגובות ומהירות', 'שיתוף פעולה קבוצתי', 'קואורדינציה עם אביזר', 'משחקי תפיסה ומחניים רך', 'משחקי דיוק וזריזות', 'תכנון משחק קבוצתי', 'הפנינג משחקים מסכם']
-        },
-        'סולם שוודי': {
-          defaultEquip: 'סולם שוודי, 6 מזרנים, 8 קונוסים',
-          subs: ['בטיחות ועלייה נכונה', 'תאום ידיים ורגליים', 'אחיזה וחיזוק פלג גוף עליון', 'מוביליטי ומתיחות בסולם', 'מעבר צדדי וזריזות', 'עבודת ליבה ותלייה', 'תחנות כוח משולבות', 'מסלול מסכם']
-        },
-        'כושר גופני': {
-          defaultEquip: '8 מזרנים, 10 דלגיות, 12 קונוסים, גומיות כושר',
-          subs: ['סבולת לב-ריאה', 'תנועות יסוד וסקוואט', 'כוח ליבה ופלאנק', 'זריזות ושינויי כיוון', 'כוח עם גומיות', 'אימון מחזורי (תחנות)', 'אימון אינטרוולים מותאם', 'אתגר כושר מסכם']
-        }
-      };
+  <!-- TAB 4: AI WEB SEARCH -->
+  <section id="panel-ai" class="tab-panel">
+    <div class="bg-white rounded-xl border border-indigo-200 p-4 mb-4 shadow-sm no-print">
+      <h3 class="text-sm font-extrabold text-indigo-900 mb-3">✨ הפקת מערך שיעור מהרשת בעזרת AI (Gemini + Google Search)</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+        <div>
+          <label class="block text-xs font-bold text-indigo-900 mb-1">בחר כיתה (א'–י"ב)</label>
+          <select id="ai-grade" class="w-full border border-slate-300 rounded-lg p-2 text-sm bg-white">
+            <option value="">-- כל הכיתות / לפי הטקסט --</option>
+            <option value="כיתה א'">כיתה א'</option>
+            <option value="כיתה ב'">כיתה ב'</option>
+            <option value="כיתה ג'">כיתה ג'</option>
+            <option value="כיתה ד'">כיתה ד'</option>
+            <option value="כיתה ה'">כיתה ה'</option>
+            <option value="כיתה ו'">כיתה ו'</option>
+            <option value="כיתה ז'">כיתה ז'</option>
+            <option value="כיתה ח'">כיתה ח'</option>
+            <option value="כיתה ט'">כיתה ט'</option>
+            <option value="כיתה י'">כיתה י'</option>
+            <option value="כיתה י&quot;א">כיתה י"א</option>
+            <option value="כיתה י&quot;ב">כיתה י"ב</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-indigo-900 mb-1">בחר נושא שיעור</label>
+          <select id="ai-topic" class="w-full border border-slate-300 rounded-lg p-2 text-sm bg-white">
+            <option value="">-- בחר נושא / חופשי --</option>
+            <option value="משחקי כדור">משחקי כדור (כללי)</option>
+            <option value="כדורסל">כדורסל</option>
+            <option value="כדורגל">כדורגל</option>
+            <option value="כדורעף">כדורעף</option>
+            <option value="כדוריד">כדוריד</option>
+            <option value="כושר גופני פונקציונלי">כושר גופני פונקציונלי</option>
+            <option value="התעמלות וקרקע">התעמלות וקרקע</option>
+            <option value="אתלטיקה">אתלטיקה</option>
+            <option value="אורח חיים פעיל ובריא">אורח חיים פעיל ובריא</option>
+            <option value="משחקי נופש ופעילות פנאי">משחקי נופש ופעילות פנאי</option>
+            <option value="אומנויות לחימה והגנה עצמית">אומנויות לחימה והגנה עצמית</option>
+            <option value="קצב, מחול ותנועה יצירתית">קצב, מחול ותנועה יצירתית</option>
+            <option value="ספורט נגיש, מותאם והכלה">ספורט נגיש, מותאם והכלה</option>
+            <option value="ניווט ופעילות שטח (O.D.T)">ניווט ופעילות שטח (O.D.T)</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-2">
+        <input id="ai-prompt" type="text" class="flex-1 border border-slate-300 rounded-lg p-2.5 text-sm" placeholder="דגש נוסף לחיפוש (לדוגמה: משחק חימום עדכני, עבודה בתחנות, שיפוט עצמי)">
+        <button id="btn-ai-generate" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-5 rounded-lg text-sm whitespace-nowrap transition">
+          ✨ חפש והפק מהרשת
+        </button>
+        <button id="btn-ai-to-single" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 px-4 rounded-lg text-sm whitespace-nowrap transition">
+          העבר למערך שיעור בודד
+        </button>
+      </div>
+      <div id="ai-status" class="text-xs text-indigo-700 font-semibold mt-2 hidden"></div>
+      <div id="ai-sources" class="mt-2 flex flex-wrap gap-2 text-xs"></div>
+    </div>
 
-      function showToast(msg) {
-        const el = document.getElementById('toast');
-        if (!el) return;
-        el.textContent = msg;
-        el.classList.add('show');
-        clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+    <div id="ai-export-area" class="a4-sheet bg-white rounded-lg border border-slate-300 p-4 sm:p-6 shadow-sm">
+      <div class="flex justify-between items-center border-b-2 border-slate-900 pb-2 mb-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">מערך שיעור – להוראת חינוך גופני (מופק עם AI)</h2>
+          <p class="text-xs text-slate-600">עורך: זאב ניסים • חלוקת 5 חלקים (43 דק')</p>
+        </div>
+        <div class="text-center">
+          <div class="text-xs font-extrabold tracking-widest text-slate-900">ZEEV NISSIM</div>
+          <div class="text-[9px] text-slate-500">personal trainer</div>
+        </div>
+      </div>
+
+      <div class="space-y-1.5 mb-3 text-xs">
+        <div class="bg-slate-50 border border-slate-300 rounded p-1.5 flex gap-2"><strong>נושא השיעור:</strong><span id="ai-res-subject">הקלד בקשה למעלה ולחץ על "חפש והפק מהרשת"</span></div>
+        <div class="bg-slate-50 border border-slate-300 rounded p-1.5 flex gap-2"><strong>מטרת ההוראה:</strong><span id="ai-res-teach">-</span></div>
+        <div class="bg-slate-50 border border-slate-300 rounded p-1.5 flex gap-2"><strong>מטרה אופרטיבית:</strong><span id="ai-res-op">-</span></div>
+        <div class="bg-slate-50 border border-slate-300 rounded p-1.5 flex gap-2"><strong>מיומנויות קוגניטיביות:</strong><span id="ai-res-cog">-</span></div>
+        <div class="bg-slate-50 border border-slate-300 rounded p-1.5 flex gap-2"><strong>ציוד ועזרים:</strong><span id="ai-res-equip">-</span></div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="pe-table">
+          <thead>
+            <tr>
+              <th style="width:12%">חלק / זמן</th>
+              <th style="width:28%">פירוט ברמת הביצוע</th>
+              <th style="width:20%">מטרת המשימה / אפיונים</th>
+              <th style="width:20%">ידע והבנה / שאלות מנחות</th>
+              <th style="width:20%">ארגון הלמידה / בטיחות</th>
+            </tr>
+          </thead>
+          <tbody id="ai-res-tbody">
+            <tr><td class="text-center font-bold">פתיחה<br>3 דק'</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
+            <tr><td class="text-center font-bold">מכין<br>7 דק'</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
+            <tr><td class="text-center font-bold">עיקרי<br>20 דק'</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
+            <tr><td class="text-center font-bold">מסיים<br>8 דק'</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
+            <tr><td class="text-center font-bold">סיכום השיעור<br>5 דק'</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Infographic Modal -->
+<div id="infographic-modal" class="fixed inset-0 bg-slate-900/70 z-50 hidden items-center justify-center p-4 no-print">
+  <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-5 shadow-2xl">
+    <div class="flex justify-between items-center border-b pb-3 mb-4">
+      <h3 class="text-lg font-extrabold text-blue-900">🎨 אינפוגרפיקה דינמית</h3>
+      <div class="flex gap-2">
+        <button id="btn-download-info-pdf" class="px-3 py-1.5 rounded-lg bg-blue-900 text-white text-xs font-bold">הורד PDF</button>
+        <button id="btn-close-info" class="px-3 py-1.5 rounded-lg bg-slate-200 text-slate-800 text-xs font-bold">סגור ✕</button>
+      </div>
+    </div>
+    <div id="infographic-content"></div>
+  </div>
+</div>
+
+<!-- Toast Notification -->
+<div id="toast" class="fixed bottom-5 left-5 bg-blue-900 text-white px-4 py-2.5 rounded-xl text-sm font-bold shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50"></div>
+
+<script>
+  const TOPIC_DATA = [
+    {
+      id: 'basketball',
+      name: 'כדורסל',
+      defaultEquip: 'כדורי סל, קונוסים, גופיות סימון',
+      subLessons: ['שליטה וכדרור', 'מסירת חזה והקפצה', 'לייאפ וצעד וחצי', 'קליעה מרחוק', 'תנועה ללא כדור', 'הגנה אישית', 'משחקוני 3X3', 'טורניר ושיפוט עצמי']
+    },
+    {
+      id: 'soccer',
+      name: 'כדורגל',
+      defaultEquip: 'כדורי רגל, קונוסים, שערים קטנים, גופיות',
+      subLessons: ['הובלת כדור', 'מסירה בפנימית', 'עצירה ובקרה', 'בעיטה לשער', 'נגיחה', 'דריבל ושינוי כיוון', 'שמירה ולחץ', 'טורניר מסכם']
+    },
+    {
+      id: 'volleyball',
+      name: 'כדורעף',
+      defaultEquip: 'כדורי עף, רשת, קונוסים',
+      subLessons: ['מסירת אצבעות (עילית)', 'קבלת תחתית (במה)', 'הגשה תחתית', 'שילוב 3 נגיעות', 'תנועה במגרש', 'כיסוי והגנה', 'משחקון 3X3', 'טורניר מסכם']
+    },
+    {
+      id: 'athletics',
+      name: 'אתלטיקה',
+      defaultEquip: 'קונוסים, שעון עצר, משוכות נמוכות, כדורי מסירה',
+      subLessons: ['סגנון ריצה נכון', 'זינוק וריצת ספרינט', 'ריצת שליחים', 'ריצת סבולת וקצב', 'קפיצה לרוחק', 'מעבר משוכות', 'הדיפה/זריקה למטרה', 'קרב-רב מסכם']
+    },
+    {
+      id: 'fitness',
+      name: 'כושר גופני פונקציונלי',
+      defaultEquip: 'מזרנים, גומיות התנגדות, דלגיות, שעון עצר',
+      subLessons: ['תנועות יסוד וסקוואט', 'חיזוק ליבה ופלאנק', 'משקל גוף מחזורי', 'עבודת גומיות', 'זריזות ושינוי כיוון', 'אינטרוולים מותאמים', 'בניית תחנה עצמית', 'אתגר מסכם']
+    },
+    {
+      id: 'gymnastics',
+      name: 'התעמלות וקרקע',
+      defaultEquip: 'מזרני התעמלות, ספסל שוודי, חישוקים',
+      subLessons: ['יציבה ובלימת נפילות', 'גלגול לפנים', 'גלגול לאחור', 'נר ועמידות איזון', 'תנועה על ספסל', 'קפיצות ונחיתה רכה', 'תרגילי כוח יחסי', 'חיבור רצף תנועתי']
+    }
+  ];
+
+  let activeTab = 'single';
+  let lastAIResult = null;
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.remove('opacity-0');
+    t.classList.add('opacity-100');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => {
+      t.classList.remove('opacity-100');
+      t.classList.add('opacity-0');
+    }, 2600);
+  }
+
+  function autoResize(el) {
+    if (!el || el.tagName !== 'TEXTAREA') return;
+    el.style.height = 'auto';
+    el.style.height = (el.scrollHeight + 2) + 'px';
+  }
+
+  function generateUniqueLessonData(topicId, lessonNum, customEquip) {
+    const topic = TOPIC_DATA.find(t => t.id === topicId) || TOPIC_DATA[0];
+    const idx = Math.max(1, Math.min(8, parseInt(lessonNum, 10) || 1)) - 1;
+    const sub = topic.subLessons[idx];
+    const equip = (customEquip && customEquip.trim()) ? customEquip.trim() : topic.defaultEquip;
+
+    const teachGoals = `1. הקניית יסודות ${sub} בענף ${topic.name}. 2. פיתוח שליטה ותנועה בעזרת ${equip}. 3. טיפוח הגינות ובטיחות.`;
+    const opGoals = `1. ביצוע ${sub} ב-3 חזרות נקיות. 2. שילוב המיומנות במשחקון מותאם. 3. התמצאות ושמירת מרחב אישי.`;
+    const cogGoals = `1. הבנת עקרון טכני מרכזי ב${sub}. 2. קבלת החלטות מהירה במשחקון. 3. מתן משוב קצר לעמית.`;
+    const softSkills = 'שיתוף פעולה, תקשורת חיובית, אחריות לבטיחות, פרגון והתמדה.';
+
+    const parts = [
+      {
+        part: 'פתיחה', min: 3,
+        exec: `ריכוז והצגת מטרות שיעור ${idx + 1} (${sub} ב${topic.name}). בדיקת לבוש וכללי בטיחות בשימוש ב${equip}.`,
+        task: 'מיקוד קשב ותיאום ציפיות.',
+        know: `מה חשוב לבדוק בשימוש בטוח ב${equip}?`,
+        org: 'מעגל ישיבה במרכז. ציוד מאורגן בצד.'
+      },
+      {
+        part: 'מכין', min: 7,
+        exec: `משחק חימום תואם נושא (${sub}): תנועה במרחב עם ${equip} בקצב עולה, כולל תרגילי זריזות והנעת מפרקים ממוקדת.`,
+        task: 'העלאת דופק וחיבור למשחק הנושאי.',
+        know: 'למה חשוב להרים מבט בזמן תנועה במרחב?',
+        org: 'מרחב תחום בקונוסים, שמירת מרחק בטיחות.'
+      },
+      {
+        part: 'עיקרי', min: 20,
+        exec: `שלב א' (8 דק'): תרגול טכני מדורג של ${sub} עם ${equip} בזוגות/שלשות.\nשלב ב' (12 דק'): תחנות/משחקון יישומי לשיעור ${idx + 1} ליישום המיומנות במצב דינמי.`,
+        task: `ביסוס ${sub} ושילוב בתנאי משחק.`,
+        know: `איזו החלטה עוזרת להצליח יותר ב${sub}?`,
+        org: 'חלוקה לקבוצות מאוזנות, פיקוח בטיחותי רציף.'
+      },
+      {
+        part: 'מסיים', min: 8,
+        exec: `יישום מסכם של ${sub}: אתגר קבוצתי קצר ולאחר מכן הליכת הרגעה ומתיחות סטטיות לכל קבוצות השרירים.`,
+        task: 'שימוש במיומנות שנלמדה והורדת דופק.',
+        know: 'מה עזר לקבוצה שלכם לשתף פעולה?',
+        org: 'עבודה מסודרת ומרווחת, ללא לחץ.'
+      },
+      {
+        part: 'סיכום השיעור', min: 5,
+        exec: `שיחת רפלקציה קצרה על ${sub}, ציון דוגמה להגינות ספורטיבית ואיסוף מסודר של ${equip}.`,
+        task: 'עיגון הידע והתארגנות לסיום.',
+        know: 'מה תרצו לשפר בשיעור הבא?',
+        org: 'ישיבה בחצי מעגל ואיסוף ציוד.'
       }
+    ];
 
-      // Tab Switching
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const target = btn.dataset.tab;
-          activeTab = target;
-          document.querySelectorAll('.tab-btn').forEach(b => {
-            b.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition bg-white/15 text-white hover:bg-white/25';
-          });
-          btn.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition bg-white text-brand-800 shadow';
-          document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-          document.getElementById(`tab-${target}`)?.classList.add('active');
-          if (target === 'annual') {
-            const out = document.getElementById('annual-output');
-            if (!out || !out.innerHTML.trim()) {
-              initAnnualCheckboxes();
-              generateAnnualPlan();
-            }
-          }
-        });
-      });
+    return {
+      subject: `${topic.name} – שיעור ${idx + 1}: ${sub}`,
+      teachGoals, opGoals, cogGoals, softSkills, equip,
+      assess: `צפייה ביישום ${sub} במשחקון תוך שמירה על כללי הבטיחות והגינות.`,
+      parts
+    };
+  }
 
-      function buildUniqueLesson(topic, lessonNum, grade, equip, duration) {
-        const data = TOPIC_DATA[topic] || TOPIC_DATA['כדורסל'];
-        const sub = data.subs[(lessonNum - 1) % data.subs.length];
-        const factor = parseInt(duration, 10) === 90 ? 2 : 1;
-        const tOpen = 3 * factor;
-        const tWarm = 7 * factor;
-        const tMain = 20 * factor;
-        const tClose = 8 * factor;
-        const tSum = 5 * factor;
+  function generateSingleFromUI() {
+    const topicId = document.getElementById('single-topic')?.value || 'basketball';
+    const lessonNum = document.getElementById('single-lesson-num')?.value || '1';
+    const customEquip = document.getElementById('single-equip-input')?.value || '';
+    const data = generateUniqueLessonData(topicId, lessonNum, customEquip);
 
-        return {
-          topic, lessonNum, sub, grade, equip, duration,
-          times: { open: tOpen, warm: tWarm, main: tMain, close: tClose, summary: tSum, total: tOpen + tWarm + tMain + tClose + tSum },
-          goals: {
-            teach: [
-              `הקניית מיומנות "${sub}" ב${topic}.`,
-              `שיפור שליטה ותנועה בעזרת הציוד (${equip}).`,
-              `פיתוח שיתוף פעולה, בטיחות והגינות ספורטיבית.`
-            ],
-            op: [
-              `ביצוע תרגול מדורג של ${sub} בשיעור ${lessonNum}.`,
-              `יישום המיומנות במשחקון או תחנה פעילה.`,
-              `שמירה על טכניקה בטוחה ומבוקרת.`
-            ],
-            cog: [
-              `הבנת כללי הביצוע הנכון ב${sub}.`,
-              `קבלת החלטות מהירה במצבי תנועה ומשחק.`,
-              `זיהוי ותיקון טעויות ביצוע בסיסיות.`
-            ]
-          },
-          phases: {
-            open: `הצגת מטרות שיעור ${lessonNum} (${sub}) לכיתות ${grade}, בדיקת לבוש וכללי בטיחות עם הציוד: ${equip}.`,
-            warm: `משחק חימום תואם נושא "${sub}": פעילות זריזה והדרגתית במגרש בשילוב ${equip} להעלאת דופק והכנת המפרקים.`,
-            main: `חלק א' (טכניקה): תרגול ממוקד של ${sub} ביחידים ובזוגות עם ${equip}.\nחלק ב' (תחנות/משחקון): חלוקה לקבוצות לתרגול דינמי ויישום ${sub} תוך קבלת החלטות מהירה ושיתוף פעולה.`,
-            close: `יישום המיומנות שנלמדה (${sub}) במשחקון/אתגר מסכם מבוקר ולאחריו הליכה קלה ומתיחות לשחרור.`,
-            summary: `שיחת סיכום ומשוב: מה למדנו ב${sub}? ציון נקודות חוזק והגינות, שתיית מים ואיסוף מסודר של ${equip}.`
-          }
-        };
-      }
+    document.getElementById('lp-subject').value = data.subject;
+    document.getElementById('lp-goal-teach').value = data.teachGoals;
+    document.getElementById('lp-goal-op').value = data.opGoals;
+    document.getElementById('lp-goal-cog').value = data.cogGoals;
+    document.getElementById('lp-soft-skills').value = data.softSkills;
+    document.getElementById('lp-equipment').value = data.equip;
+    document.getElementById('lp-assessment').value = data.assess;
 
-      function generateSingleFromUI() {
-        const grade = document.getElementById('s-grade').value;
-        const topic = document.getElementById('s-topic').value;
-        const lessonNum = parseInt(document.getElementById('s-lesson-num').value, 10) || 1;
-        const duration = document.getElementById('s-duration').value;
-        const teacher = document.getElementById('s-teacher').value.trim() || 'זאב ניסים';
-        const equip = document.getElementById('s-equipment').value.trim() || (TOPIC_DATA[topic]?.defaultEquip || '');
+    const tbody = document.getElementById('lp-tbody');
+    tbody.innerHTML = data.parts.map(p => `
+      <tr>
+        <td class="text-center font-bold bg-slate-50">${p.part}<br><span class="text-blue-900">${p.min} דק'</span></td>
+        <td><textarea rows="2" oninput="autoResize(this)">${p.exec}</textarea></td>
+        <td><textarea rows="2" oninput="autoResize(this)">${p.task}</textarea></td>
+        <td><textarea rows="2" oninput="autoResize(this)">${p.know}</textarea></td>
+        <td><textarea rows="2" oninput="autoResize(this)">${p.org}</textarea></td>
+      </tr>
+    `).join('');
 
-        const L = buildUniqueLesson(topic, lessonNum, grade, equip, duration);
+    document.querySelectorAll('#single-export-area textarea').forEach(autoResize);
+  }
 
-        document.getElementById('sheet-teacher').textContent = teacher;
-        document.getElementById('sheet-date').textContent = new Date().toLocaleDateString('he-IL');
-        if (document.getElementById('meta-student')) document.getElementById('meta-student').textContent = teacher;
-        if (document.getElementById('meta-date')) document.getElementById('meta-date').textContent = new Date().toLocaleDateString('he-IL');
-        document.getElementById('sheet-subtitle').textContent = `${L.topic} – שיעור ${L.lessonNum}: ${L.sub}`;
-        document.getElementById('meta-grade').textContent = `כיתות ${L.grade}`;
-        document.getElementById('meta-topic').textContent = L.topic;
-        document.getElementById('meta-num').textContent = `שיעור ${L.lessonNum} מתוך 8`;
-        document.getElementById('meta-duration').textContent = `${L.duration} דקות`;
-        document.getElementById('meta-equipment').textContent = L.equip;
+  function initAnnualCheckboxes() {
+    const container = document.getElementById('annual-checkboxes');
+    if (container) {
+      container.innerHTML = TOPIC_DATA.map((t, i) => `
+        <label class="flex items-center gap-2 p-2 border border-slate-200 rounded-lg bg-slate-50 cursor-pointer hover:bg-blue-50 transition">
+          <input type="checkbox" class="annual-topic-cb w-4 h-4 accent-blue-900" value="${t.id}" ${i < 4 ? 'checked' : ''}>
+          <span class="font-semibold">${t.name}</span>
+        </label>
+      `).join('');
+    }
+    const quickSel = document.getElementById('annual-single-topic-quick');
+    if (quickSel) {
+      quickSel.innerHTML = TOPIC_DATA.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+    }
+  }
 
-        document.getElementById('g-teach-1').value = L.goals.teach[0];
-        document.getElementById('g-teach-2').value = L.goals.teach[2] || L.goals.teach[1];
-        document.getElementById('g-teach-3').value = L.goals.teach[2];
-        document.getElementById('g-op-1').value = L.goals.op[0];
-        document.getElementById('g-op-2').value = L.goals.op[1];
-        document.getElementById('g-op-3').value = L.goals.op[2];
-        document.getElementById('g-cog-1').value = L.goals.cog[0];
-        document.getElementById('g-cog-2').value = L.goals.cog[1];
-        document.getElementById('g-cog-3').value = L.goals.cog[2];
+  function generateSingleUnit8Lessons(topicId) {
+    document.querySelectorAll('.annual-topic-cb').forEach(cb => {
+      cb.checked = (cb.value === topicId);
+    });
+    generateAnnualPlan();
+    const topic = TOPIC_DATA.find(t => t.id === topicId);
+    showToast(`הופקו 8 מערכי שיעור מלאים לנושא: ${topic ? topic.name : topicId}!`);
+  }
 
-        document.getElementById('time-open').textContent = L.times.open;
-        document.getElementById('time-warm').textContent = L.times.warm;
-        document.getElementById('time-main').textContent = L.times.main;
-        document.getElementById('time-close').textContent = L.times.close;
-        document.getElementById('time-summary').textContent = L.times.summary;
-        document.getElementById('total-time-label').textContent = L.times.total;
+  function generateAnnualPlan() {
+    const container = document.getElementById('annual-output');
+    if (!container) return;
+    const checked = Array.from(document.querySelectorAll('.annual-topic-cb:checked')).map(cb => cb.value);
+    const topicIds = checked.length ? checked : TOPIC_DATA.slice(0, 4).map(t => t.id);
 
-        document.getElementById('phase-open').value = L.phases.open;
-        document.getElementById('phase-warm').value = L.phases.warm;
-        document.getElementById('phase-main').value = L.phases.main;
-        document.getElementById('phase-close').value = L.phases.close;
-        document.getElementById('phase-summary').value = L.phases.summary;
-
-        // Fill the 5-column lesson cells
-        if (document.getElementById('task-open')) {
-          document.getElementById('task-open').value = `הבנת מטרות שיעור ${L.lessonNum} (${L.sub})`;
-          document.getElementById('know-open').value = `מהו יעד השיעור? אילו כללי בטיחות חשובים עם ${L.equip}?`;
-          document.getElementById('org-open').value = `מעגל ישיבה במרכז. בדיקת בטיחות המרחב והציוד.`;
-
-          document.getElementById('task-warm').value = `העלאת דופק והכנת מפרקים לקראת ${L.sub}`;
-          document.getElementById('know-warm').value = `איך מרגיש הדופק והנשימה בסיום החימום?`;
-          document.getElementById('org-warm').value = `תנועה מסודרת במרחב מסומן בקונוסים, שמירת מרחק.`;
-
-          document.getElementById('task-main').value = `שכלול ${L.sub} במצבים אישיים וקבוצתיים`;
-          document.getElementById('know-main').value = `מה הופך את הביצוע של ${L.sub} למדויק ובטוח יותר?`;
-          document.getElementById('org-main').value = `עבודה בתחנות/זוגות עם ${L.equip}. השגחת מורה רציפה.`;
-
-          document.getElementById('task-close').value = `יישום ${L.sub} והורדת דופק הדרגתית`;
-          document.getElementById('know-close').value = `איזה פרט טכני עזר לך להצליח במשחקון הסיום?`;
-          document.getElementById('org-close').value = `שטח פנוי ומסודר, עצירת פעילות בשריקה ומתיחות.`;
-
-          document.getElementById('task-summary').value = `משוב אישי/קבוצתי והטמעת למידה`;
-          document.getElementById('know-summary').value = `מה למדנו היום ב${L.sub} וניקח לשיעור הבא?`;
-          document.getElementById('org-summary').value = `ישיבה מסודרת, שתיית מים ואיסוף מלא של ${L.equip}.`;
-
-          document.getElementById('meta-assessment').value = `צפייה ביישום ${L.sub} תוך שמירה על טכניקה בטוחה ושיתוף פעולה.`;
-        }
-      }
-
-      // ============================================================
-      // 2. ANNUAL CURRICULUM GENERATOR
-      // ============================================================
-      function initAnnualCheckboxes() {
-        const box = document.getElementById('annual-topics-checkboxes');
-        if (!box || box.children.length > 0) return;
-        const topics = Object.keys(TOPIC_DATA);
-        box.innerHTML = topics.map((t, idx) => `
-          <label class="flex items-center gap-2 p-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 cursor-pointer transition">
-            <input type="checkbox" class="annual-topic-cb w-4 h-4 accent-brand-600" value="${t}" ${idx < 4 ? 'checked' : ''} />
-            <span class="font-medium text-slate-800">${t}</span>
-          </label>
-        `).join('');
-      }
-
-      function generateAnnualPlan() {
-        const out = document.getElementById('annual-output');
-        if (!out) return;
-        const grade = document.getElementById('a-grade')?.value || "ה'-ו'";
-        const duration = document.getElementById('a-duration')?.value || '45';
-        const year = document.getElementById('a-year')?.value || 'תשפ"ז';
-        const teacher = document.getElementById('s-teacher')?.value.trim() || 'זאב ניסים';
-        const checked = Array.from(document.querySelectorAll('.annual-topic-cb:checked')).map(c => c.value);
-        const topics = checked.length ? checked : Object.keys(TOPIC_DATA).slice(0, 4);
-
-        const pages = [];
-        topics.forEach(topic => {
-          const equip = TOPIC_DATA[topic]?.defaultEquip || '';
-          for (let lessonNum = 1; lessonNum <= 8; lessonNum++) {
-            const L = buildUniqueLesson(topic, lessonNum, grade, equip, duration);
-            pages.push(`
-              <div class="a4-sheet annual-lesson-page border border-slate-200">
-                <div class="border-b-2 border-brand-800 pb-2 mb-2 flex items-center justify-between gap-2">
-                  <div>
-                    <div class="text-[11px] font-semibold text-slate-600">תוכנית שנתית ${year}</div>
-                    <h2 class="text-lg font-extrabold text-brand-900">מערך שיעור – להוראת חינוך גופני</h2>
-                    <p class="text-xs font-medium text-brand-700">${L.topic} – שיעור ${L.lessonNum} מתוך 8: ${L.sub}</p>
-                  </div>
-                  <div class="text-xs text-slate-700 text-left">
-                    <div><strong>מורה / סטודנט/ית:</strong> ${teacher}</div>
-                    <div><strong>כיתה:</strong> ${L.grade} • <strong>זמן:</strong> ${L.times.total} דק'</div>
-                  </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mb-2 text-[11px]">
-                  <div class="border border-slate-200 rounded p-1.5 bg-slate-50/60 border-print"><strong>מטרת ההוראה:</strong> ${L.goals.teach[0]}</div>
-                  <div class="border border-slate-200 rounded p-1.5 bg-slate-50/60 border-print"><strong>מטרה אופרטיבית:</strong> ${L.goals.op[0]}</div>
-                  <div class="border border-slate-200 rounded p-1.5 bg-slate-50/60 border-print"><strong>מיומנויות תוך אישיות ובינאישיות:</strong> ${L.goals.teach[2]}</div>
-                  <div class="border border-slate-200 rounded p-1.5 bg-slate-50/60 border-print"><strong>מיומנויות קוגניטיביות:</strong> ${L.goals.cog[0]}</div>
-                  <div class="col-span-1 sm:col-span-2 border border-indigo-200 rounded p-1.5 bg-indigo-50/40 border-print"><strong>הציוד והעזרים הדרושים לשיעור:</strong> ${L.equip}</div>
-                </div>
-
-                <table class="w-full border-collapse text-[10.5px]">
-                  <thead>
-                    <tr class="bg-brand-800 text-white">
-                      <th class="border border-brand-800 p-1 text-center w-[12%]">חלק / זמן</th>
-                      <th class="border border-brand-800 p-1 text-right w-[27%]">פירוט ברמת הביצוע</th>
-                      <th class="border border-brand-800 p-1 text-right w-[21%]">מטרת המשימה / אפיונים</th>
-                      <th class="border border-brand-800 p-1 text-right w-[20%]">ידע והבנה / שאלות מנחות</th>
-                      <th class="border border-brand-800 p-1 text-right w-[20%]">ארגון הלמידה / בטיחות</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td class="border border-slate-300 p-1 font-bold bg-slate-100 text-center">פתיחה<br>${L.times.open} דק'</td>
-                      <td class="border border-slate-300 p-1">${L.phases.open}</td>
-                      <td class="border border-slate-300 p-1">הבנת מטרות שיעור ${L.lessonNum} (${L.sub})</td>
-                      <td class="border border-slate-300 p-1">אילו כללי בטיחות חשובים עם ${L.equip}?</td>
-                      <td class="border border-slate-300 p-1">מעגל ישיבה במרכז, בדיקת מרחב וציוד.</td>
-                    </tr>
-                    <tr>
-                      <td class="border border-slate-300 p-1 font-bold bg-indigo-50/60 text-center">מכין<br>${L.times.warm} דק'</td>
-                      <td class="border border-slate-300 p-1">${L.phases.warm}</td>
-                      <td class="border border-slate-300 p-1">העלאת דופק והכנת מפרקים ל${L.sub}</td>
-                      <td class="border border-slate-300 p-1">איך מרגיש הדופק והנשימה בסיום החימום?</td>
-                      <td class="border border-slate-300 p-1">תנועה מסודרת במרחב מסומן ושמירת מרחק.</td>
-                    </tr>
-                    <tr>
-                      <td class="border border-slate-300 p-1 font-bold bg-emerald-50/60 text-center">עיקרי<br>${L.times.main} דק'</td>
-                      <td class="border border-slate-300 p-1 whitespace-pre-line">${L.phases.main}</td>
-                      <td class="border border-slate-300 p-1">שכלול ${L.sub} במצבים אישיים וקבוצתיים</td>
-                      <td class="border border-slate-300 p-1">מה הופך את הביצוע של ${L.sub} למדויק ובטוח?</td>
-                      <td class="border border-slate-300 p-1">תחנות/זוגות עם ${L.equip}, השגחה רציפה.</td>
-                    </tr>
-                    <tr>
-                      <td class="border border-slate-300 p-1 font-bold bg-amber-50/60 text-center">מסיים<br>${L.times.close} דק'</td>
-                      <td class="border border-slate-300 p-1">${L.phases.close}</td>
-                      <td class="border border-slate-300 p-1">יישום ${L.sub} והורדת דופק הדרגתית</td>
-                      <td class="border border-slate-300 p-1">איזה פרט טכני עזר לך להצליח במשחקון?</td>
-                      <td class="border border-slate-300 p-1">שטח פנוי, עצירה בשריקה ומתיחות.</td>
-                    </tr>
-                    <tr>
-                      <td class="border border-slate-300 p-1 font-bold bg-rose-50/60 text-center">סיכום<br>${L.times.summary} דק'</td>
-                      <td class="border border-slate-300 p-1">${L.phases.summary}</td>
-                      <td class="border border-slate-300 p-1">משוב אישי/קבוצתי והטמעת למידה</td>
-                      <td class="border border-slate-300 p-1">מה למדנו היום ב${L.sub}?</td>
-                      <td class="border border-slate-300 p-1">ישיבה מסודרת, מים ואיסוף ${L.equip}.</td>
-                    </tr>
-                  </tbody>
-                </table>
-
-                <div class="grid grid-cols-1 gap-1 mt-1.5 text-[10.5px]">
-                  <div class="border border-slate-300 rounded p-1 border-print"><strong>הישג מצופה (צפייה):</strong> יישום ${L.sub} בטכניקה בטוחה ושיתוף פעולה.</div>
-                  <div class="grid grid-cols-2 gap-1">
-                    <div class="border border-slate-300 rounded p-1 border-print"><strong>המלצות לשיעור הבא:</strong> &nbsp;</div>
-                    <div class="border border-slate-300 rounded p-1 border-print"><strong>רפלקציה:</strong> &nbsp;</div>
-                  </div>
-                </div>
-              </div>
-            `);
-          }
-        });
-        out.innerHTML = pages.join('');
-      }
-
-      // ============================================================
-      // 3. CROSSFIT WOD GENERATOR
-      // ============================================================
-      function generateCrossFitWOD() {
-        const group = document.getElementById('cf-group')?.value || 'adults';
-        const format = document.getElementById('cf-format')?.value || 'AMRAP';
-        const equip = document.getElementById('cf-equip')?.value.trim() || 'משקל גוף, מזרנים, קונוסים';
-
-        const groupLabel = group === 'kids' ? 'ילדים' : group === 'seniors' ? 'אזרחים ותיקים' : 'מבוגרים';
-        const formatLabel = format === 'EMOM' ? 'EMOM (כל דקה עגולה)' : format === 'FOR_TIME' ? 'For Time (לזמן)' : 'AMRAP (מקסימום סיבובים)';
-
-        const titleEl = document.getElementById('cf-title');
-        const metaEl = document.getElementById('cf-meta');
-        const warmEl = document.getElementById('cf-warmup');
-        const mainEl = document.getElementById('cf-main');
-        const coolEl = document.getElementById('cf-cool');
-        if (!titleEl || !mainEl) return;
-
-        titleEl.textContent = `אימון קרוספיט מותאם – ${groupLabel}`;
-        metaEl.textContent = `פורמט: ${formatLabel} • ציוד: ${equip}`;
-
-        if (group === 'kids') {
-          warmEl.textContent = `• 3 דק' ריצת משחק קלה\n• סיבובי מפרקים ודילוגי צפרדע\n• 2 סבבים: 5 סקוואטים, 5 קפיצות במקום`;
-          mainEl.textContent = format === 'EMOM'
-            ? `EMOM 8 דק':\n• דקה אי-זוגית: 6 סקוואטים + 15 שנ' ריצה במקום\n• דקה זוגית: 5 שכיבות סמיכה מהברכיים + 6 קפיצות כוכב`
-            : format === 'FOR_TIME'
-              ? `2 סבבים לזמן נוח:\n• 10 סקוואטים\n• 8 שכיבות סמיכה מוגבהות\n• 10 כפיפות בטן\n• הליכת דוב 10 מטר`
-              : `AMRAP 8 דק':\n• 6 סקוואטים לספסל\n• 6 שכיבות סמיכה קלות\n• 8 קפיצות כוכב`;
-          coolEl.textContent = `• הליכה איטית להסדרת נשימה\n• מתיחות קלות לרגליים וכתפיים\n• סבב פרגון קבוצתי`;
-        } else if (group === 'seniors') {
-          warmEl.textContent = `• 4 דק' הליכה קלה במרחב\n• סיבובי כתפיים, אגן וקרסוליים\n• קימה וישיבה איטית מכיסא (6 חזרות)`;
-          mainEl.textContent = format === 'EMOM'
-            ? `EMOM 10 דק' בקצב אישי:\n• דקה אי-זוגית: 8 סקוואטים לכיסא\n• דקה זוגית: 8 שכיבות סמיכה מול קיר`
-            : format === 'FOR_TIME'
-              ? `3 סבבים רגועים:\n• 10 סקוואטים לכיסא\n• 8 לחיצות קיר\n• 20 שנ' צעידה במקום`
-              : `AMRAP 10 דק' מבוקר:\n• 8 סקוואטים לכיסא\n• 8 שכיבות סמיכה מול קיר\n• 10 הרמות ברכיים איטיות`;
-          coolEl.textContent = `• נשימות עמוקות ורגועות\n• מתיחות עדינות לגב, חזה ושוקיים\n• שתיית מים`;
-        } else {
-          warmEl.textContent = `• 3 דק' ריצה קלה / דלגית\n• תנועתיות מפרקים (אגן, כתפיים, עמוד שדרה)\n• 2 סבבים: 8 סקוואטים, 6 שכיבות סמיכה, 20 שנ' פלאנק`;
-          mainEl.textContent = format === 'EMOM'
-            ? `EMOM 12 דק':\n• דקה 1: 12 סקוואטים\n• דקה 2: 10 שכיבות סמיכה\n• דקה 3: 30 שנ' פלאנק אמות`
-            : format === 'FOR_TIME'
-              ? `3 סבבים לזמן:\n• 15 סקוואטים\n• 12 שכיבות סמיכה\n• 15 כפיפות בטן\n• 200 מ' ריצה קלה`
-              : `AMRAP 12 דק':\n• 10 סקוואטים\n• 8 שכיבות סמיכה\n• 10 כפיפות בטן\n• 20 קפיצות כוכב`;
-          coolEl.textContent = `• 2 דק' הליכה להורדת דופק\n• מתיחות סטטיות לירך, ישבן, חזה וגב\n• שתיית מים וסיכום`;
-        }
-      }
-
-      // ============================================================
-      // 4. EXPORT TO WORD & PDF
-      // ============================================================
-      function getActivePrintableElement() {
-        if (activeTab === 'annual') return document.getElementById('annual-output');
-        if (activeTab === 'crossfit') return document.getElementById('crossfit-sheet');
-        return document.getElementById('lesson-print-area');
-      }
-
-      function exportActiveToWord() {
-        const el = getActivePrintableElement();
-        if (!el) return;
-        const clone = el.cloneNode(true);
-        clone.querySelectorAll('input, textarea').forEach(inp => {
-          const span = document.createElement('span');
-          span.textContent = inp.value || '';
-          inp.parentNode.replaceChild(span, inp);
-        });
-        const html = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40' dir='rtl' lang='he'><head><meta charset='utf-8'><style>body{font-family:Arial,sans-serif;direction:rtl;text-align:right;font-size:9pt;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #333;padding:4px;}</style></head><body>${clone.innerHTML}</body></html>`;
-        const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `מערך_${activeTab}_זאב_ניסים.doc`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast('הקובץ הורד ל-Word!');
-      }
-
-      function downloadActiveAsPDF() {
-        const el = getActivePrintableElement();
-        if (!el) return;
-
-        // Annual Plan has many A4 pages (e.g., 32 lessons) which exceed html2canvas max canvas height and produce a blank PDF.
-        // Use native browser print-to-PDF for annual plans so every lesson renders crisply on its own A4 page.
-        if (activeTab === 'annual') {
-          if (!el.innerHTML.trim()) {
-            initAnnualCheckboxes();
-            generateAnnualPlan();
-          }
-          showToast('פותח חלון שמירה/הדפסה ל-PDF עבור התוכנית השנתית...');
-          window.print();
-          return;
-        }
-
-        if (typeof window.html2pdf === 'undefined') {
-          window.print();
-          return;
-        }
-        showToast('מייצא PDF...');
-        // Clone element and convert form controls to plain text so html2canvas never clips textarea content
-        const clone = el.cloneNode(true);
-        clone.classList.add('pdf-export-clone');
-        clone.querySelectorAll('input, textarea').forEach(inp => {
-          const span = document.createElement('div');
-          span.style.whiteSpace = 'pre-wrap';
-          span.style.fontSize = 'inherit';
-          span.style.lineHeight = '1.25';
-          span.textContent = inp.value || '';
-          inp.parentNode.replaceChild(span, inp);
-        });
-        const opt = {
-          margin: [6, 6, 6, 6],
-          filename: `מערך_${activeTab}_זאב_ניסים.pdf`,
-          image: { type: 'jpeg', quality: 0.96 },
-          html2canvas: { scale: 2, useCORS: true, logging: false },
-          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-          pagebreak: { mode: ['css', 'legacy'] }
-        };
-        window.html2pdf().set(opt).from(clone).save()
-          .then(() => showToast('קובץ PDF הורד בהצלחה!'))
-          .catch(() => window.print());
-      }
-
-      // ============================================================
-      // 5. LOCAL STORAGE & JSON BACKUP
-      // ============================================================
-      function getSavedLessons() {
-        try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; }
-      }
-
-      function saveCurrentLesson() {
-        const list = getSavedLessons();
-        list.unshift({
-          id: Date.now(),
-          savedAt: new Date().toLocaleDateString('he-IL'),
-          topic: document.getElementById('meta-topic').textContent,
-          num: document.getElementById('meta-num').textContent,
-          grade: document.getElementById('meta-grade').textContent
-        });
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-        renderSavedList();
-        showToast('המערך נשמר בזיכרון המקומי!');
-      }
-
-      function renderSavedList() {
-        const box = document.getElementById('saved-lessons-list');
-        if (!box) return;
-        const list = getSavedLessons();
-        if (!list.length) {
-          box.innerHTML = '<div class="text-slate-400 text-xs col-span-full">אין עדיין מערכים שמורים.</div>';
-          return;
-        }
-        box.innerHTML = list.map(item => `
-          <div class="border border-slate-200 rounded-xl p-2.5 bg-slate-50 flex items-center justify-between gap-2">
-            <div class="text-xs">
-              <div class="font-bold text-slate-800">${item.topic} • ${item.num}</div>
-              <div class="text-slate-500">${item.grade} • ${item.savedAt}</div>
+    let html = '';
+    topicIds.forEach((tid, uIdx) => {
+      for (let l = 1; l <= 8; l++) {
+        const d = generateUniqueLessonData(tid, l, '');
+        const pageBreakClass = (uIdx === 0 && l === 1) ? '' : 'annual-page-break';
+        html += `
+          <div class="a4-sheet ${pageBreakClass} bg-white rounded-lg border border-slate-300 p-4 shadow-sm">
+            <div class="flex justify-between items-center border-b-2 border-slate-900 pb-1.5 mb-2">
+              <h3 class="text-sm font-extrabold text-slate-900">מערך שיעור – להוראת חינוך גופני (יחידה ${uIdx + 1} | שיעור ${l}/8)</h3>
+              <span class="text-xs font-bold text-slate-600">זאב ניסים</span>
             </div>
-            <button type="button" onclick="window._delSaved(${item.id})" class="text-xs text-rose-600 font-semibold hover:underline">מחק</button>
-          </div>
-        `).join('');
-      }
-
-      window._delSaved = (id) => {
-        const list = getSavedLessons().filter(x => x.id !== id);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-        renderSavedList();
-      };
-
-      // ============================================================
-      // 7B. INFOGRAPHIC GENERATOR (ALL TABS + ANIMATIONS)
-      // ============================================================
-      function renderLessonInfographic() {
-        const container = document.getElementById('infographic-canvas');
-        if (!container) return;
-
-        // 1) CrossFit Tab Infographic
-        if (activeTab === 'crossfit') {
-          const title = document.getElementById('cf-title')?.textContent || 'אימון קרוספיט מותאם';
-          const meta = document.getElementById('cf-meta')?.textContent || '';
-          const warm = document.getElementById('cf-warmup')?.textContent || '';
-          const main = document.getElementById('cf-main')?.textContent || '';
-          const cool = document.getElementById('cf-cool')?.textContent || '';
-          const teacher = document.getElementById('s-teacher')?.value.trim() || 'זאב ניסים';
-
-          container.innerHTML = `
-            <div class="bg-gradient-to-l from-slate-900 via-brand-900 to-rose-900 text-white p-5 sm:p-6 info-anim-item" style="animation-delay:0.02s">
-              <div class="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <div class="inline-block px-3 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-bold mb-2 info-badge-pulse">
-                    אינפוגרפיקת אימון קרוספיט (WOD)
-                  </div>
-                  <h2 class="text-xl sm:text-2xl font-extrabold leading-tight">${title}</h2>
-                  <p class="text-xs sm:text-sm text-indigo-100 mt-1">${meta} • מאמן: ${teacher}</p>
-                </div>
-                <div class="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center font-extrabold text-xl info-anim-float">
-                  זנ
-                </div>
-              </div>
+            <div class="text-xs space-y-1 mb-2">
+              <div><strong>נושא השיעור:</strong> ${d.subject}</div>
+              <div><strong>מטרת ההוראה:</strong> ${d.teachGoals}</div>
+              <div><strong>מטרה אופרטיבית:</strong> ${d.opGoals}</div>
+              <div><strong>מיומנויות קוגניטיביות:</strong> ${d.cogGoals}</div>
+              <div><strong>ציוד ועזרים:</strong> ${d.equip}</div>
             </div>
-
-            <div class="p-5 sm:p-6 space-y-5">
-              <div class="info-anim-item" style="animation-delay:0.1s">
-                <div class="flex items-center justify-between text-xs font-bold text-slate-600 mb-1.5">
-                  <span>חלוקת שלבי האימון</span>
-                  <span>3 שלבים ממוקדים</span>
-                </div>
-                <div class="flex h-4 w-full rounded-full overflow-hidden shadow-inner info-anim-bar">
-                  <div style="width:25%" class="bg-indigo-500"></div>
-                  <div style="width:55%" class="bg-emerald-500"></div>
-                  <div style="width:20%" class="bg-amber-500"></div>
-                </div>
-                <div class="flex flex-wrap gap-3 mt-2 text-[11px] font-semibold text-slate-600">
-                  <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>חימום (8–10 דק')</span>
-                  <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>חלק עיקרי WOD</span>
-                  <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>שחרור ומתיחות (5–8 דק')</span>
-                </div>
-              </div>
-
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <div class="rounded-xl border border-indigo-200 bg-indigo-50/70 p-4 info-anim-item info-card-hover" style="animation-delay:0.18s">
-                  <div class="text-xs font-extrabold text-indigo-900 mb-2">1. חימום והפעלה</div>
-                  <div class="text-xs text-slate-800 whitespace-pre-line leading-relaxed">${warm}</div>
-                </div>
-                <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 info-anim-item info-card-hover" style="animation-delay:0.26s">
-                  <div class="text-xs font-extrabold text-emerald-900 mb-2">2. חלק עיקרי – WOD</div>
-                  <div class="text-xs text-slate-800 whitespace-pre-line leading-relaxed font-medium">${main}</div>
-                </div>
-                <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-4 info-anim-item info-card-hover" style="animation-delay:0.34s">
-                  <div class="text-xs font-extrabold text-amber-900 mb-2">3. שחרור ומתיחות</div>
-                  <div class="text-xs text-slate-800 whitespace-pre-line leading-relaxed">${cool}</div>
-                </div>
-              </div>
-
-              <div class="pt-3 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500 font-medium info-anim-item" style="animation-delay:0.42s">
-                <span>מחולל אימוני קרוספיט • זאב ניסים</span>
-                <span>${new Date().toLocaleDateString('he-IL')}</span>
-              </div>
-            </div>
-          `;
-          document.getElementById('infographic-modal')?.classList.remove('hidden');
-          return;
-        }
-
-        // 2) Annual Plan Tab Infographic
-        if (activeTab === 'annual') {
-          const grade = document.getElementById('a-grade')?.value || '';
-          const year = document.getElementById('a-year')?.value || '';
-          const duration = document.getElementById('a-duration')?.value || '45';
-          const selected = Array.from(document.querySelectorAll('.annual-topic-cb:checked')).map((c) => c.value);
-          const totalLessons = selected.length * 8;
-          const colors = ['bg-indigo-600', 'bg-emerald-600', 'bg-amber-500', 'bg-rose-600', 'bg-sky-600', 'bg-purple-600', 'bg-teal-600', 'bg-orange-500'];
-
-          container.innerHTML = `
-            <div class="bg-gradient-to-l from-indigo-950 via-brand-800 to-emerald-900 text-white p-5 sm:p-6 info-anim-item" style="animation-delay:0.02s">
-              <div class="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <div class="inline-block px-3 py-0.5 rounded-full bg-white/15 border border-white/25 text-indigo-100 text-xs font-bold mb-2 info-badge-pulse">
-                    אינפוגרפיקת תוכנית הוראה שנתית • שנת ${year}
-                  </div>
-                  <h2 class="text-xl sm:text-2xl font-extrabold leading-tight">מפת תוכנית לימודים – כיתות ${grade}</h2>
-                  <p class="text-xs sm:text-sm text-indigo-100 mt-1">${selected.length} יחידות לימוד • ${totalLessons} מערכי שיעור ייחודיים • משך שיעור: ${duration} דק'</p>
-                </div>
-                <div class="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center font-extrabold text-xl info-anim-float">
-                  זנ
-                </div>
-              </div>
-            </div>
-
-            <div class="p-5 sm:p-6 space-y-4">
-              <div class="info-anim-item" style="animation-delay:0.1s">
-                <div class="flex items-center justify-between text-xs font-bold text-slate-600 mb-1.5">
-                  <span>חלוקת שנת הלימודים בין היחידות</span>
-                  <span>8 שיעורים לכל יחידה</span>
-                </div>
-                <div class="flex h-4 w-full rounded-full overflow-hidden shadow-inner info-anim-bar">
-                  ${selected.map((t, i) => `<div style="width:${100 / (selected.length || 1)}%" class="${colors[i % colors.length]}" title="${t}"></div>`).join('')}
-                </div>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                ${selected.map((t, i) => {
-                  const d = TOPIC_DATA[t];
-                  const firstSubs = d ? d.subs.slice(0, 4).join(' • ') : '';
-                  return `
-                    <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 info-anim-item info-card-hover flex gap-3 items-start" style="animation-delay:${0.14 + i * 0.06}s">
-                      <div class="shrink-0 w-9 h-9 rounded-xl ${colors[i % colors.length]} text-white flex items-center justify-center font-extrabold text-sm">
-                        ${i + 1}
-                      </div>
-                      <div class="min-w-0">
-                        <div class="font-bold text-slate-900 text-sm">${t} <span class="text-xs font-normal text-slate-500">(8 שיעורים)</span></div>
-                        <p class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">${firstSubs}...</p>
-                      </div>
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-
-              <div class="pt-3 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500 font-medium info-anim-item" style="animation-delay:0.45s">
-                <span>תוכנית הוראה שנתית בחינוך גופני • זאב ניסים</span>
-                <span>${new Date().toLocaleDateString('he-IL')}</span>
-              </div>
-            </div>
-          `;
-          document.getElementById('infographic-modal')?.classList.remove('hidden');
-          return;
-        }
-
-        // 3) Single Lesson Tab Infographic (dynamic based on current lesson)
-        const teacher = document.getElementById('s-teacher')?.value.trim() || 'זאב ניסים';
-        const grade = document.getElementById('meta-grade')?.textContent || '';
-        const topic = document.getElementById('meta-topic')?.textContent || '';
-        const num = document.getElementById('meta-num')?.textContent || '';
-        const equip = document.getElementById('meta-equipment')?.textContent || '';
-
-        const tOpen = parseInt(document.getElementById('time-open')?.textContent, 10) || 3;
-        const tWarm = parseInt(document.getElementById('time-warm')?.textContent, 10) || 7;
-        const tMain = parseInt(document.getElementById('time-main')?.textContent, 10) || 20;
-        const tClose = parseInt(document.getElementById('time-close')?.textContent, 10) || 8;
-        const tSum = parseInt(document.getElementById('time-summary')?.textContent, 10) || 5;
-        const total = tOpen + tWarm + tMain + tClose + tSum;
-
-        const gTeach = [1, 2, 3].map(i => document.getElementById(`g-teach-${i}`)?.value.trim()).filter(Boolean);
-        const gOp = [1, 2, 3].map(i => document.getElementById(`g-op-${i}`)?.value.trim()).filter(Boolean);
-        const gCog = [1, 2, 3].map(i => document.getElementById(`g-cog-${i}`)?.value.trim()).filter(Boolean);
-
-        const pOpen = document.getElementById('phase-open')?.value || '';
-        const pWarm = document.getElementById('phase-warm')?.value || '';
-        const pMain = document.getElementById('phase-main')?.value || '';
-        const pClose = document.getElementById('phase-close')?.value || '';
-        const pSum = document.getElementById('phase-summary')?.value || '';
-
-        const pct = (m) => `${Math.round((m / total) * 100)}%`;
-
-        container.innerHTML = `
-          <!-- Hero Header -->
-          <div class="bg-gradient-to-l from-indigo-950 via-indigo-900 to-blue-800 text-white p-5 sm:p-6 info-anim-item" style="animation-delay:0.02s">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <div class="inline-block px-2.5 py-0.5 rounded-full bg-white/15 text-indigo-100 text-xs font-semibold mb-2 info-badge-pulse">
-                  אינפוגרפיקת מערך שיעור • ${num}
-                </div>
-                <h2 class="text-xl sm:text-2xl font-extrabold leading-tight">${topic}</h2>
-                <p class="text-xs sm:text-sm text-indigo-100 mt-1">${grade} • משך כולל: ${total} דקות • מורה: ${teacher}</p>
-              </div>
-              <div class="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center font-extrabold text-xl info-anim-float">
-                זנ
-              </div>
-            </div>
-            <!-- Equipment Pill -->
-            <div class="mt-4 bg-white/10 border border-white/20 rounded-xl px-3.5 py-2 text-xs sm:text-sm">
-              <strong class="text-amber-300">ציוד נדרש:</strong> ${equip}
-            </div>
-          </div>
-
-          <div class="p-5 sm:p-6 space-y-5">
-            <!-- Proportional Time Bar -->
-            <div class="info-anim-item" style="animation-delay:0.1s">
-              <div class="flex items-center justify-between text-xs font-bold text-slate-600 mb-1.5">
-                <span>חלוקת הזמנים בשיעור (5 שלבים)</span>
-                <span>סה"כ ${total} דק'</span>
-              </div>
-              <div class="flex h-4 w-full rounded-full overflow-hidden shadow-inner info-anim-bar">
-                <div style="width:${pct(tOpen)}" class="bg-slate-600" title="פתיחה: ${tOpen} דק'"></div>
-                <div style="width:${pct(tWarm)}" class="bg-indigo-500" title="מכין: ${tWarm} דק'"></div>
-                <div style="width:${pct(tMain)}" class="bg-emerald-500" title="עיקרי: ${tMain} דק'"></div>
-                <div style="width:${pct(tClose)}" class="bg-amber-500" title="מסיים: ${tClose} דק'"></div>
-                <div style="width:${pct(tSum)}" class="bg-rose-500" title="סיכום: ${tSum} דק'"></div>
-              </div>
-              <div class="flex flex-wrap gap-3 mt-2 text-[11px] font-semibold text-slate-600">
-                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-600"></span>פתיחה (${tOpen}')</span>
-                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>מכין (${tWarm}')</span>
-                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>עיקרי (${tMain}')</span>
-                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>מסיים (${tClose}')</span>
-                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>סיכום (${tSum}')</span>
-              </div>
-            </div>
-
-            <!-- 3x3 Goals Infographic Cards -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <div class="rounded-xl border border-indigo-200 bg-indigo-50/70 p-3 info-anim-item info-card-hover" style="animation-delay:0.16s">
-                <div class="text-xs font-extrabold text-indigo-900 mb-1.5">מטרות הוראה</div>
-                <ul class="text-xs text-slate-800 space-y-1 list-disc pr-4">
-                  ${gTeach.map(g => `<li>${g}</li>`).join('')}
-                </ul>
-              </div>
-              <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 info-anim-item info-card-hover" style="animation-delay:0.22s">
-                <div class="text-xs font-extrabold text-emerald-900 mb-1.5">מטרות אופרטיביות</div>
-                <ul class="text-xs text-slate-800 space-y-1 list-disc pr-4">
-                  ${gOp.map(g => `<li>${g}</li>`).join('')}
-                </ul>
-              </div>
-              <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-3 info-anim-item info-card-hover" style="animation-delay:0.28s">
-                <div class="text-xs font-extrabold text-amber-900 mb-1.5">מטרות קוגניטיביות</div>
-                <ul class="text-xs text-slate-800 space-y-1 list-disc pr-4">
-                  ${gCog.map(g => `<li>${g}</li>`).join('')}
-                </ul>
-              </div>
-            </div>
-
-            <!-- 5-Step Vertical Visual Timeline -->
-            <div class="space-y-2.5">
-              <div class="flex gap-3 items-start rounded-xl border border-slate-200 bg-slate-50 p-3 info-anim-item info-card-hover" style="animation-delay:0.32s">
-                <div class="shrink-0 w-12 h-12 rounded-xl bg-slate-700 text-white flex flex-col items-center justify-center font-bold">
-                  <span class="text-sm leading-none">${tOpen}'</span>
-                  <span class="text-[10px]">דק'</span>
-                </div>
-                <div>
-                  <div class="font-bold text-slate-900 text-sm">1. פתיחה – מטרות ובטיחות</div>
-                  <p class="text-xs text-slate-700 whitespace-pre-line mt-0.5">${pOpen}</p>
-                </div>
-              </div>
-
-              <div class="flex gap-3 items-start rounded-xl border border-indigo-200 bg-indigo-50/40 p-3 info-anim-item info-card-hover" style="animation-delay:0.38s">
-                <div class="shrink-0 w-12 h-12 rounded-xl bg-indigo-600 text-white flex flex-col items-center justify-center font-bold">
-                  <span class="text-sm leading-none">${tWarm}'</span>
-                  <span class="text-[10px]">דק'</span>
-                </div>
-                <div>
-                  <div class="font-bold text-indigo-900 text-sm">2. חלק מכין – משחק תואם נושא</div>
-                  <p class="text-xs text-slate-700 whitespace-pre-line mt-0.5">${pWarm}</p>
-                </div>
-              </div>
-
-              <div class="flex gap-3 items-start rounded-xl border border-emerald-200 bg-emerald-50/40 p-3 info-anim-item info-card-hover" style="animation-delay:0.44s">
-                <div class="shrink-0 w-12 h-12 rounded-xl bg-emerald-600 text-white flex flex-col items-center justify-center font-bold">
-                  <span class="text-sm leading-none">${tMain}'</span>
-                  <span class="text-[10px]">דק'</span>
-                </div>
-                <div>
-                  <div class="font-bold text-emerald-900 text-sm">3. חלק עיקרי – מיומנות ותחנות</div>
-                  <p class="text-xs text-slate-700 whitespace-pre-line mt-0.5">${pMain}</p>
-                </div>
-              </div>
-
-              <div class="flex gap-3 items-start rounded-xl border border-amber-200 bg-amber-50/40 p-3 info-anim-item info-card-hover" style="animation-delay:0.50s">
-                <div class="shrink-0 w-12 h-12 rounded-xl bg-amber-500 text-white flex flex-col items-center justify-center font-bold">
-                  <span class="text-sm leading-none">${tClose}'</span>
-                  <span class="text-[10px]">דק'</span>
-                </div>
-                <div>
-                  <div class="font-bold text-amber-900 text-sm">4. חלק מסיים – יישום המיומנות שנלמדה</div>
-                  <p class="text-xs text-slate-700 whitespace-pre-line mt-0.5">${pClose}</p>
-                </div>
-              </div>
-
-              <div class="flex gap-3 items-start rounded-xl border border-rose-200 bg-rose-50/40 p-3 info-anim-item info-card-hover" style="animation-delay:0.56s">
-                <div class="shrink-0 w-12 h-12 rounded-xl bg-rose-600 text-white flex flex-col items-center justify-center font-bold">
-                  <span class="text-sm leading-none">${tSum}'</span>
-                  <span class="text-[10px]">דק'</span>
-                </div>
-                <div>
-                  <div class="font-bold text-rose-900 text-sm">5. סיכום השיעור – משוב ואיסוף ציוד</div>
-                  <p class="text-xs text-slate-700 whitespace-pre-line mt-0.5">${pSum}</p>
-                </div>
-              </div>
-            </div>
-
-            <!-- Footer -->
-            <div class="pt-3 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500 font-medium info-anim-item" style="animation-delay:0.62s">
-              <span>מחולל מערכי שיעור בחינוך גופני • זאב ניסים</span>
-              <span>${new Date().toLocaleDateString('he-IL')}</span>
+            <table class="pe-table">
+              <thead>
+                <tr>
+                  <th style="width:12%">חלק / זמן</th>
+                  <th style="width:28%">פירוט ברמת הביצוע</th>
+                  <th style="width:20%">מטרת המשימה</th>
+                  <th style="width:20%">ידע והבנה</th>
+                  <th style="width:20%">ארגון ובטיחות</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${d.parts.map(p => `
+                  <tr>
+                    <td class="text-center font-bold bg-slate-50">${p.part}<br>${p.min} דק'</td>
+                    <td>${p.exec.replace(/\n/g, '<br>')}</td>
+                    <td>${p.task}</td>
+                    <td>${p.know}</td>
+                    <td>${p.org}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+            <div class="mt-2 text-xs border border-slate-600 p-1.5">
+              <strong>הערכה (צפייה):</strong> ${d.assess}
             </div>
           </div>
         `;
+      }
+    });
+    container.innerHTML = html;
+  }
 
-        document.getElementById('infographic-modal')?.classList.remove('hidden');
+  function generateCrossFitWOD() {
+    const group = document.getElementById('cf-group')?.value || 'adults';
+    const format = document.getElementById('cf-format')?.value || 'AMRAP';
+    const area = document.getElementById('cf-export-area');
+    if (!area) return;
+
+    const configs = {
+      kids: {
+        title: 'אימון קרוספיט מותאם – ילדים ונוער',
+        warmup: '6 דק\': משחק תופסת זריזות, סיבובי מפרקים ו-2 סטים של קפיצות קלות.',
+        wod: '10 דק\': 8 סקוואטים חופשיים • 6 שכיבות סמיכה מוגבהות • 10 כפיפות בטן • ריצת הלוך-חזור 10 מ\'.',
+        cooldown: '5 דק\': הליכת הרגעה, מתיחות קלות ופרגון קבוצתי.'
+      },
+      adults: {
+        title: 'אימון קרוספיט מותאם – בוגרים',
+        warmup: '8 דק\': דילוגים בדלגית, תנועתיות כתפיים וירך, וסט טכני של כל תרגיל.',
+        wod: '16 דק\': 12 סקוואטים / גובלט • 10 שכיבות סמיכה • 12 חתירות טבעות/גומייה • 200 מ\' ריצה.',
+        cooldown: '6 דק\': נשימות סרעפתיות ומתיחות סטטיות מלאות.'
+      },
+      seniors: {
+        title: 'אימון קרוספיט מותאם – גיל שלישי',
+        warmup: '8 דק\': הליכה נוחה במעגל, סיבובי כתפיים וקרסוליים.',
+        wod: '12 דק\' בקצב אישי: 10 קימות מכיסא • 8 לחיצות קיר • 10 משיכות גומייה • הליכה 30 שנ\'.',
+        cooldown: '6 דק\': מתיחות ישיבה רגועות ונשימה איטית.'
+      }
+    };
+    const cfg = configs[group] || configs.adults;
+
+    area.innerHTML = `
+      <div class="flex justify-between items-center border-b-2 border-slate-900 pb-2 mb-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">${cfg.title} (${format})</h2>
+          <p class="text-xs text-slate-600">עורך: זאב ניסים • טכניקה נכונה → עקביות → עצימות</p>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-blue-900 text-white text-xs font-bold">${format}</span>
+      </div>
+      <table class="pe-table">
+        <thead>
+          <tr>
+            <th style="width:18%">חלק האימון</th>
+            <th style="width:52%">פירוט הביצוע והתרגילים</th>
+            <th style="width:30%">דגשי בטיחות</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="font-bold text-center">חימום</td><td>${cfg.warmup}</td><td>העלאת דופק הדרגתית ללא כאב.</td></tr>
+          <tr><td class="font-bold text-center text-blue-900">האימון המרכזי (WOD)</td><td><strong>${format}:</strong> ${cfg.wod}</td><td>שמירה על גב ניטרלי ונשימה רציפה.</td></tr>
+          <tr><td class="font-bold text-center">שחרור וסיכום</td><td>${cfg.cooldown}</td><td>הסדרת דופק ושתייה.</td></tr>
+        </tbody>
+      </table>
+    `;
+  }
+
+  async function fetchWithRetry(url, options, retries = 3, delay = 1000) {
+    for (let i = 0; i < retries; i++) {
+      try {
+        const res = await fetch(url, options);
+        if (res.ok) return res;
+      } catch (e) {}
+      await new Promise(r => setTimeout(r, delay * Math.pow(2, i)));
+    }
+    throw new Error('שגיאת רשת מול Gemini API');
+  }
+
+  async function generateWithAIWebSearch() {
+    const selectedGrade = document.getElementById('ai-grade')?.value || '';
+    const selectedTopic = document.getElementById('ai-topic')?.value || '';
+    const freeText = document.getElementById('ai-prompt')?.value.trim() || '';
+    const status = document.getElementById('ai-status');
+    const sourcesBox = document.getElementById('ai-sources');
+
+    if (!selectedGrade && !selectedTopic && !freeText) {
+      showToast('נא לבחור כיתה, נושא או להקליד בקשה');
+      return;
+    }
+
+    const partsPrompt = [];
+    if (selectedTopic) partsPrompt.push(`בנושא: ${selectedTopic}`);
+    if (selectedGrade) partsPrompt.push(`עבור: ${selectedGrade}`);
+    if (freeText) partsPrompt.push(`דגשים נוספים: ${freeText}`);
+    const prompt = `בנה מערך שיעור חינוך גופני מפורט ועדכני ${partsPrompt.join(', ')}.`;
+
+    status.classList.remove('hidden');
+    status.textContent = '⏳ מחפש ברשת ומפיק מערך שיעור מותאם...';
+    sourcesBox.innerHTML = '';
+
+    const apiKey = "";
+    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+    const systemPrompt = `אתה מורה מומחה לחינוך גופני. החזר אך ורק אובייקט JSON תקין בעברית (ללא תגיות markdown) עם המפתחות: subject, teachGoals, opGoals, cogGoals, equip, parts (מערך של 5 אובייקטים עבור פתיחה 3 דק', מכין 7 דק', עיקרי 20 דק', מסיים 8 דק', סיכום השיעור 5 דק', כל אחד עם: part, min, exec, task, know, org).`;
+
+    try {
+      const res = await fetchWithRetry(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          tools: [{ google_search: {} }],
+          systemInstruction: { parts: [{ text: systemPrompt }] }
+        })
+      });
+      const result = await res.json();
+      const candidate = result.candidates?.[0];
+      const rawText = (candidate?.content?.parts?.[0]?.text || '').replace(/```json|```/g, '').trim();
+
+      let parsed = null;
+      try {
+        parsed = JSON.parse(rawText);
+      } catch (e) {
+        parsed = null;
       }
 
-      function downloadInfographicPDF() {
-        const el = document.getElementById('infographic-canvas');
-        if (!el) return;
-        if (typeof window.html2pdf === 'undefined') {
-          showToast('ספריית PDF לא זמינה כעת – נסה שוב או הדפס');
-          return;
-        }
-        showToast('מייצא אינפוגרפיקה ל-PDF...');
-        const opt = {
-          margin: [6, 6, 6, 6],
-          filename: 'אינפוגרפיקה_מערך_שיעור_זאב_ניסים.pdf',
-          image: { type: 'jpeg', quality: 0.98 },
-          html2canvas: { scale: 2, useCORS: true, logging: false },
-          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-        };
-        window.html2pdf().set(opt).from(el).save()
-          .then(() => showToast('האינפוגרפיקה הורדה כקובץ PDF!'))
-          .catch(() => showToast('שגיאה בייצוא האינפוגרפיקה'));
+      if (parsed && Array.isArray(parsed.parts)) {
+        lastAIResult = parsed;
+        document.getElementById('ai-res-subject').textContent = parsed.subject || prompt;
+        document.getElementById('ai-res-teach').textContent = parsed.teachGoals || '-';
+        document.getElementById('ai-res-op').textContent = parsed.opGoals || '-';
+        document.getElementById('ai-res-cog').textContent = parsed.cogGoals || '-';
+        document.getElementById('ai-res-equip').textContent = parsed.equip || '-';
+        document.getElementById('ai-res-tbody').innerHTML = parsed.parts.map(p => `
+          <tr>
+            <td class="text-center font-bold bg-slate-50">${p.part}<br>${p.min} דק'</td>
+            <td>${p.exec || '-'}</td>
+            <td>${p.task || '-'}</td>
+            <td>${p.know || '-'}</td>
+            <td>${p.org || '-'}</td>
+          </tr>
+        `).join('');
+        status.textContent = '✅ המערך הופק בהצלחה מהרשת!';
+      } else {
+        status.textContent = '⚠️ לא התקבל פורמט טבלה תקין. נסה לנסח בקשה קצרה יותר.';
       }
 
-      // ============================================================
-      // 8. EVENT WIRING & INIT
-      // ============================================================
-      document.getElementById('s-topic').addEventListener('change', (e) => {
-        const d = TOPIC_DATA[e.target.value];
-        if (d) document.getElementById('s-equipment').value = d.defaultEquip;
-        generateSingleFromUI();
-      });
-      document.getElementById('s-lesson-num').addEventListener('change', generateSingleFromUI);
-      document.getElementById('s-duration').addEventListener('change', generateSingleFromUI);
-      document.getElementById('s-grade').addEventListener('change', generateSingleFromUI);
-      document.getElementById('btn-generate-lesson').addEventListener('click', () => {
-        generateSingleFromUI();
-        showToast('נוצר מערך שיעור ייחודי!');
-      });
+      const attrs = candidate?.groundingMetadata?.groundingAttributions || [];
+      sourcesBox.innerHTML = attrs
+        .map(a => a.web)
+        .filter(w => w?.uri && w?.title)
+        .map(w => `<a href="${w.uri}" target="_blank" class="px-2 py-1 bg-indigo-50 border border-indigo-200 rounded text-indigo-800 hover:underline">${w.title}</a>`)
+        .join('');
+    } catch (err) {
+      status.textContent = '❌ שגיאה בהתחברות ל-AI או לרשת.';
+    }
+  }
 
-      document.getElementById('btn-generate-annual').addEventListener('click', generateAnnualPlan);
-      document.getElementById('btn-generate-wod').addEventListener('click', () => {
-        generateCrossFitWOD();
-        showToast('נוצר אימון קרוספיט חדש!');
-      });
-      document.getElementById('cf-group').addEventListener('change', generateCrossFitWOD);
-      document.getElementById('cf-format').addEventListener('change', generateCrossFitWOD);
+  function applyAIResultToSingle() {
+    if (!lastAIResult) {
+      showToast('יש להפיק קודם מערך בלשונית ה-AI');
+      return;
+    }
+    const selectedGrade = document.getElementById('ai-grade')?.value || '';
+    switchTab('single');
+    if (selectedGrade) document.getElementById('lp-grade').value = selectedGrade;
+    document.getElementById('lp-subject').value = lastAIResult.subject || '';
+    document.getElementById('lp-goal-teach').value = lastAIResult.teachGoals || '';
+    document.getElementById('lp-goal-op').value = lastAIResult.opGoals || '';
+    document.getElementById('lp-goal-cog').value = lastAIResult.cogGoals || '';
+    document.getElementById('lp-equipment').value = lastAIResult.equip || '';
+    document.getElementById('lp-tbody').innerHTML = (lastAIResult.parts || []).map(p => `
+      <tr>
+        <td class="text-center font-bold bg-slate-50">${p.part}<br><span class="text-blue-900">${p.min} דק'</span></td>
+        <td><textarea rows="2" oninput="autoResize(this)">${p.exec || ''}</textarea></td>
+        <td><textarea rows="2" oninput="autoResize(this)">${p.task || ''}</textarea></td>
+        <td><textarea rows="2" oninput="autoResize(this)">${p.know || ''}</textarea></td>
+        <td><textarea rows="2" oninput="autoResize(this)">${p.org || ''}</textarea></td>
+      </tr>
+    `).join('');
+    document.querySelectorAll('#single-export-area textarea').forEach(autoResize);
+    showToast('המערך הועבר ללשונית מערך שיעור בודד!');
+  }
 
-      document.getElementById('btn-export-word').addEventListener('click', exportActiveToWord);
-      document.getElementById('btn-download-pdf').addEventListener('click', downloadActiveAsPDF);
-      document.getElementById('btn-show-infographic')?.addEventListener('click', renderLessonInfographic);
-      document.getElementById('btn-close-infographic')?.addEventListener('click', () => {
-        document.getElementById('infographic-modal')?.classList.add('hidden');
-      });
-      document.getElementById('btn-download-infographic-pdf')?.addEventListener('click', downloadInfographicPDF);
-      document.getElementById('btn-save-current').addEventListener('click', saveCurrentLesson);
+  function renderLessonInfographic() {
+    const container = document.getElementById('infographic-content');
+    const modal = document.getElementById('infographic-modal');
+    if (!container || !modal) return;
 
-      // Initial render for ALL 3 tabs so none appear empty
-      initAnnualCheckboxes();
-      generateSingleFromUI();
+    let title = '';
+    let subtitle = 'חינוך גופני • עורך: זאב ניסים';
+    let badges = [];
+    let showFivePartBar = true;
+    let cardsHtml = '';
+    let stepsHtml = '';
+
+    if (activeTab === 'annual') {
+      showFivePartBar = false;
+      const checked = Array.from(document.querySelectorAll('.annual-topic-cb:checked')).map(cb => cb.value);
+      const selectedTopics = checked.length
+        ? TOPIC_DATA.filter(t => checked.includes(t.id))
+        : TOPIC_DATA.slice(0, 4);
+      title = 'מפת תוכנית הוראה שנתית';
+      subtitle = `${selectedTopics.length} יחידות לימוד • ${selectedTopics.length * 8} מערכי שיעור מלאים`;
+      badges = [`${selectedTopics.length} נושאים`, `${selectedTopics.length * 8} שיעורים`, 'A4 עמוד לכל מערך'];
+      cardsHtml = selectedTopics.map((t, i) => `
+        <div class="info-card p-3.5 rounded-2xl bg-gradient-to-br from-slate-50 to-blue-50 border border-blue-200/70 shadow-sm" style="animation-delay:${i * 0.08}s">
+          <div class="flex items-center justify-between mb-1">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-900 text-white">יחידה ${i + 1}</span>
+            <span class="text-[10px] font-bold text-indigo-700">8 שיעורים</span>
+          </div>
+          <div class="font-extrabold text-blue-950 text-sm">${t.name}</div>
+          <div class="text-[11px] text-slate-600 mt-1">ציוד: ${t.defaultEquip}</div>
+          <div class="text-[10px] text-slate-500 mt-1.5 leading-relaxed">${t.subLessons.slice(0, 4).join(' • ')}...</div>
+        </div>
+      `).join('');
+    } else if (activeTab === 'crossfit') {
+      showFivePartBar = false;
+      const grpSel = document.getElementById('cf-group');
+      const grpText = grpSel?.options[grpSel.selectedIndex]?.text || 'בוגרים';
+      const fmt = document.getElementById('cf-format')?.value || 'AMRAP';
+      title = `אימון קרוספיט מותאם (${fmt})`;
+      subtitle = `${grpText} • טכניקה נכונה → עקביות → עצימות`;
+      badges = [fmt, grpText.split(' ')[0], 'זאב ניסים'];
+      cardsHtml = `
+        <div class="info-card p-3.5 rounded-2xl bg-sky-50 border border-sky-200 border-r-4 border-r-sky-600" style="animation-delay:0.05s">
+          <div class="font-extrabold text-sky-900 text-sm">🔥 חימום דינמי (6–8 דק')</div>
+          <p class="text-xs text-slate-700 mt-1">העלאת דופק הדרגתית, תנועתיות מפרקים וסט טכני הכנה.</p>
+        </div>
+        <div class="info-card p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 border-r-4 border-r-indigo-700" style="animation-delay:0.12s">
+          <div class="font-extrabold text-indigo-900 text-sm">💪 האימון המרכזי (${fmt})</div>
+          <p class="text-xs text-slate-700 mt-1">ביצוע איכותי ומבוקר בקצב מותאם לרמת המתאמנים.</p>
+        </div>
+        <div class="info-card p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 border-r-4 border-r-emerald-600" style="animation-delay:0.19s">
+          <div class="font-extrabold text-emerald-900 text-sm">🧘 שחרור וסיכום (5–6 דק')</div>
+          <p class="text-xs text-slate-700 mt-1">נשימות סרעפתיות, מתיחות סטטיות ושתייה מסודרת.</p>
+        </div>
+      `;
+    } else if (activeTab === 'ai' && lastAIResult) {
+      title = lastAIResult.subject || 'מערך שיעור (מופק עם AI)';
+      subtitle = 'הופק מהרשת בעזרת Gemini + Google Search • עורך: זאב ניסים';
+      badges = ['מופק עם AI', "43 דק'", '5 חלקים'];
+      cardsHtml = `
+        <div class="info-card p-3.5 rounded-2xl bg-blue-50 border border-blue-200 border-r-4 border-r-blue-700" style="animation-delay:0.05s">
+          <strong class="text-blue-900 text-xs">🎯 מטרת ההוראה</strong>
+          <p class="text-xs text-slate-700 mt-1 leading-relaxed">${lastAIResult.teachGoals || '-'}</p>
+        </div>
+        <div class="info-card p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 border-r-4 border-r-emerald-600" style="animation-delay:0.12s">
+          <strong class="text-emerald-900 text-xs">⚡ מטרה אופרטיבית</strong>
+          <p class="text-xs text-slate-700 mt-1 leading-relaxed">${lastAIResult.opGoals || '-'}</p>
+        </div>
+        <div class="info-card p-3.5 rounded-2xl bg-purple-50 border border-purple-200 border-r-4 border-r-purple-600" style="animation-delay:0.19s">
+          <strong class="text-purple-900 text-xs">🧠 מיומנויות קוגניטיביות</strong>
+          <p class="text-xs text-slate-700 mt-1 leading-relaxed">${lastAIResult.cogGoals || '-'}</p>
+        </div>
+      `;
+      const colors = ['bg-sky-500', 'bg-teal-500', 'bg-blue-900', 'bg-amber-500', 'bg-purple-600'];
+      stepsHtml = `
+        <div class="mt-4 space-y-2">
+          <div class="text-xs font-extrabold text-slate-700 mb-1">📋 מהלך השיעור (5 חלקים):</div>
+          ${(lastAIResult.parts || []).map((p, idx) => `
+            <div class="info-card flex items-start gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200" style="animation-delay:${0.2 + idx * 0.06}s">
+              <div class="${colors[idx % colors.length]} text-white rounded-lg px-2.5 py-1.5 text-center min-w-[78px] shrink-0">
+                <div class="text-[11px] font-extrabold leading-tight">${p.part}</div>
+                <div class="text-[10px] opacity-90">${p.min} דק'</div>
+              </div>
+              <div class="text-xs text-slate-700 leading-relaxed">${p.exec || '-'}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    } else {
+      title = document.getElementById('lp-subject')?.value || 'אינפוגרפיקה – מערך שיעור';
+      const grade = document.getElementById('lp-grade')?.value || "ו'-ח'";
+      const count = document.getElementById('lp-count')?.value || '25';
+      const equip = document.getElementById('lp-equipment')?.value || '-';
+      const teach = document.getElementById('lp-goal-teach')?.value || '';
+      const op = document.getElementById('lp-goal-op')?.value || '';
+      const cog = document.getElementById('lp-goal-cog')?.value || '';
+      subtitle = `ציוד נדרש: ${equip}`;
+      badges = [`כיתה ${grade}`, `${count} לומדים`, "43 דק'"];
+      cardsHtml = `
+        <div class="info-card p-3.5 rounded-2xl bg-blue-50 border border-blue-200 border-r-4 border-r-blue-700" style="animation-delay:0.05s">
+          <strong class="text-blue-900 text-xs">🎯 מטרת ההוראה</strong>
+          <p class="text-xs text-slate-700 mt-1 leading-relaxed">${teach}</p>
+        </div>
+        <div class="info-card p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 border-r-4 border-r-emerald-600" style="animation-delay:0.12s">
+          <strong class="text-emerald-900 text-xs">⚡ מטרה אופרטיבית</strong>
+          <p class="text-xs text-slate-700 mt-1 leading-relaxed">${op}</p>
+        </div>
+        <div class="info-card p-3.5 rounded-2xl bg-purple-50 border border-purple-200 border-r-4 border-r-purple-600" style="animation-delay:0.19s">
+          <strong class="text-purple-900 text-xs">🧠 מיומנויות קוגניטיביות</strong>
+          <p class="text-xs text-slate-700 mt-1 leading-relaxed">${cog}</p>
+        </div>
+      `;
+      const colors = ['bg-sky-500', 'bg-teal-500', 'bg-blue-900', 'bg-amber-500', 'bg-purple-600'];
+      const rows = Array.from(document.querySelectorAll('#lp-tbody tr'));
+      stepsHtml = `
+        <div class="mt-4 space-y-2">
+          <div class="text-xs font-extrabold text-slate-700 mb-1">📋 מהלך השיעור (5 חלקים):</div>
+          ${rows.map((tr, idx) => {
+            const label = tr.querySelector('td')?.innerText?.replace(/\n/g, ' • ') || `חלק ${idx + 1}`;
+            const exec = tr.querySelector('textarea')?.value || '';
+            return `
+              <div class="info-card flex items-start gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200" style="animation-delay:${0.2 + idx * 0.06}s">
+                <div class="${colors[idx % colors.length]} text-white rounded-lg px-2.5 py-1.5 text-center min-w-[92px] shrink-0 text-[10px] font-extrabold leading-tight">
+                  ${label}
+                </div>
+                <div class="text-xs text-slate-700 leading-relaxed whitespace-pre-line">${exec}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    container.innerHTML = `
+      <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-md">
+        <!-- Hero Banner -->
+        <div class="bg-gradient-to-l from-blue-950 via-blue-900 to-indigo-800 text-white p-5">
+          <div class="flex flex-wrap justify-between items-start gap-3">
+            <div>
+              <div class="flex flex-wrap gap-1.5 mb-2">
+                ${badges.map(b => `<span class="px-2.5 py-0.5 rounded-full bg-white/15 backdrop-blur text-[11px] font-bold border border-white/20">${b}</span>`).join('')}
+              </div>
+              <h4 class="text-xl sm:text-2xl font-extrabold leading-tight">${title}</h4>
+              <p class="text-xs text-blue-100 mt-1">${subtitle}</p>
+            </div>
+            <div class="float-logo text-center px-3 py-2 rounded-xl bg-white/10 border border-white/25 backdrop-blur">
+              <div class="text-xs font-extrabold tracking-widest">ZEEV NISSIM</div>
+              <div class="text-[9px] text-blue-200">personal trainer</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-4 sm:p-5">
+          ${showFivePartBar ? `
+            <div class="mb-4">
+              <div class="flex justify-between text-[11px] font-bold text-slate-600 mb-1.5">
+                <span>חלוקת זמני השיעור</span>
+                <span>סה"כ 43 דקות</span>
+              </div>
+              <div class="flex h-8 rounded-full overflow-hidden shadow-inner text-[10px] sm:text-[11px] font-bold text-white text-center leading-8">
+                <div class="timeline-seg bg-sky-500" style="width:7%" title="פתיחה 3 דק'">3'</div>
+                <div class="timeline-seg bg-teal-500" style="width:16%" title="מכין 7 דק'">7' מכין</div>
+                <div class="timeline-seg bg-blue-900" style="width:46%" title="עיקרי 20 דק'">20' עיקרי</div>
+                <div class="timeline-seg bg-amber-500" style="width:19%" title="מסיים 8 דק'">8' מסיים</div>
+                <div class="timeline-seg bg-purple-600" style="width:12%" title="סיכום 5 דק'">5'</div>
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">${cardsHtml}</div>
+          ${stepsHtml}
+
+          <div class="mt-4 pt-3 border-t border-slate-200 flex justify-between items-center text-[10px] text-slate-500">
+            <span>מחולל מערכי שיעור ותוכנית שנתית בחינוך גופני</span>
+            <span class="font-bold text-blue-900">עורך: זאב ניסים</span>
+          </div>
+        </div>
+      </div>
+    `;
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  function downloadInfographicPDF() {
+    const el = document.getElementById('infographic-content');
+    if (!el || typeof html2pdf === 'undefined') {
+      window.print();
+      return;
+    }
+    showToast('מייצא אינפוגרפיקה ל-PDF...');
+    html2pdf().set({
+      margin: 6,
+      filename: 'אינפוגרפיקה_זאב_ניסים.pdf',
+      html2canvas: { scale: 2, useCORS: true },
+      jsPDF: { orientation: 'landscape', format: 'a4' }
+    }).from(el).save().catch(() => window.print());
+  }
+
+  function exportActiveToWord() {
+    const id = activeTab === 'annual' ? 'annual-output'
+             : activeTab === 'crossfit' ? 'cf-export-area'
+             : activeTab === 'ai' ? 'ai-export-area'
+             : 'single-export-area';
+    const src = document.getElementById(id);
+    if (!src) return;
+    const clone = src.cloneNode(true);
+    clone.querySelectorAll('textarea, input').forEach(inp => {
+      const span = document.createElement('span');
+      span.innerText = inp.value || '';
+      inp.parentNode.replaceChild(span, inp);
+    });
+    const html = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' lang="he" dir="rtl"><head><meta charset="utf-8"><style>body{font-family:Arial,sans-serif;direction:rtl;font-size:9pt;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #000;padding:4px;}</style></head><body>${clone.innerHTML}</body></html>`;
+    const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `מערך_זאב_ניסים_${activeTab}.doc`;
+    a.click();
+    showToast('הקובץ הורד ל-Word!');
+  }
+
+  function downloadActiveAsPDF() {
+    if (activeTab === 'annual') {
       generateAnnualPlan();
+      window.print();
+      return;
+    }
+    const id = activeTab === 'crossfit' ? 'cf-export-area'
+             : activeTab === 'ai' ? 'ai-export-area'
+             : 'single-export-area';
+    const src = document.getElementById(id);
+    if (!src || typeof html2pdf === 'undefined') {
+      window.print();
+      return;
+    }
+    const clone = src.cloneNode(true);
+    clone.style.width = '196mm';
+    clone.style.maxHeight = '277mm';
+    clone.style.overflow = 'hidden';
+    clone.style.padding = '6px 8px';
+    clone.style.boxSizing = 'border-box';
+    clone.querySelectorAll('.pe-table').forEach(tbl => {
+      tbl.style.fontSize = '0.72rem';
+      tbl.style.lineHeight = '1.25';
+    });
+    clone.querySelectorAll('.pe-table th, .pe-table td').forEach(cell => {
+      cell.style.padding = '3px 4px';
+    });
+    clone.querySelectorAll('textarea, input').forEach(inp => {
+      const span = document.createElement('span');
+      span.style.whiteSpace = 'pre-wrap';
+      span.innerText = inp.value || '';
+      inp.parentNode.replaceChild(span, inp);
+    });
+    showToast('מייצא PDF...');
+    html2pdf().set({
+      margin: 6,
+      filename: `מערך_זאב_ניסים_${activeTab}.pdf`,
+      pagebreak: { mode: ['avoid-all'] },
+      html2canvas: { scale: 2, useCORS: true },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    }).from(clone).save().catch(() => window.print());
+  }
+
+  function switchTab(tab) {
+    activeTab = tab;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `panel-${tab}`));
+    if (tab === 'annual' && !document.getElementById('annual-output').innerHTML.trim()) {
+      generateAnnualPlan();
+    }
+    if (tab === 'crossfit') generateCrossFitWOD();
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const topicSel = document.getElementById('single-topic');
+    if (topicSel) {
+      topicSel.innerHTML = TOPIC_DATA.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+    }
+    const dateInput = document.getElementById('lp-date');
+    if (dateInput) dateInput.valueAsDate = new Date();
+
+    initAnnualCheckboxes();
+    generateSingleFromUI();
+    generateAnnualPlan();
+    generateCrossFitWOD();
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+    document.getElementById('btn-generate-lesson')?.addEventListener('click', () => {
+      generateSingleFromUI();
+      showToast('נוצר מערך שיעור ייחודי!');
+    });
+    document.getElementById('btn-reset-lesson')?.addEventListener('click', () => {
+      document.getElementById('single-equip-input').value = '';
+      document.getElementById('lp-school').value = '';
+      document.getElementById('lp-next').value = '';
+      document.getElementById('lp-reflection').value = '';
+      generateSingleFromUI();
+      showToast('המערך אופס והוכן לשיעור חדש!');
+    });
+    document.getElementById('btn-generate-annual')?.addEventListener('click', () => {
+      generateAnnualPlan();
+      showToast('הופקה תוכנית שנתית!');
+    });
+    document.getElementById('btn-generate-single-unit')?.addEventListener('click', () => {
+      const tid = document.getElementById('annual-single-topic-quick')?.value || 'soccer';
+      generateSingleUnit8Lessons(tid);
+    });
+    document.getElementById('btn-annual-select-all')?.addEventListener('click', () => {
+      document.querySelectorAll('.annual-topic-cb').forEach(cb => cb.checked = true);
+      showToast('סומנו כל הנושאים');
+    });
+    document.getElementById('btn-annual-clear-all')?.addEventListener('click', () => {
+      document.querySelectorAll('.annual-topic-cb').forEach(cb => cb.checked = false);
+      showToast('הבחירה נוקתה');
+    });
+    document.getElementById('btn-generate-wod')?.addEventListener('click', () => {
       generateCrossFitWOD();
-      renderSavedList();
-    })();
-  </script>
+      showToast('נוצר אימון קרוספיט חדש!');
+    });
+    document.getElementById('cf-group')?.addEventListener('change', generateCrossFitWOD);
+    document.getElementById('cf-format')?.addEventListener('change', generateCrossFitWOD);
+    document.getElementById('btn-ai-generate')?.addEventListener('click', generateWithAIWebSearch);
+    document.getElementById('btn-ai-to-single')?.addEventListener('click', applyAIResultToSingle);
+    document.getElementById('btn-infographic')?.addEventListener('click', renderLessonInfographic);
+    document.getElementById('btn-close-info')?.addEventListener('click', () => {
+      const m = document.getElementById('infographic-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    });
+    document.getElementById('btn-download-info-pdf')?.addEventListener('click', downloadInfographicPDF);
+    document.getElementById('btn-export-word')?.addEventListener('click', exportActiveToWord);
+    document.getElementById('btn-download-pdf')?.addEventListener('click', downloadActiveAsPDF);
+  });
+</script>
 </body>
 </html>
