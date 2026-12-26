@@ -19,8 +19,8 @@
     '#print-root p,#print-root div,#print-root span,#print-root li{overflow-wrap:break-word!important;word-break:normal!important}',
     '#print-root h1{font-size:20px!important}#print-root h2{font-size:16px!important}#print-root h3{font-size:13px!important}',
     '#print-root .a4-sheet{width:100%!important;max-width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important;box-shadow:none!important;padding:0!important;margin:0!important;break-inside:avoid!important;page-break-inside:avoid!important}',
-    '#print-root #annual-output>.a4-sheet{break-after:page!important;page-break-after:always!important}',
-    '#print-root #annual-output>.a4-sheet:last-child{break-after:auto!important;page-break-after:auto!important}',
+    '#print-root .print-page{height:197mm!important;overflow:hidden!important;break-inside:avoid!important;page-break-inside:avoid!important;break-after:page!important;page-break-after:always!important;margin:0!important;padding:0!important}',
+    '#print-root .print-page:last-child{break-after:auto!important;page-break-after:auto!important}',
     '#print-root img{max-width:100%!important;height:auto!important}',
     '}'
   ].join('\n');
@@ -53,7 +53,7 @@
     root.style.cssText='display:block;position:fixed;left:-12000px;top:0;width:1060px;background:#fff;direction:rtl;text-align:right;font-family:Arial,sans-serif';
     root.querySelectorAll('table').forEach(function(t){t.style.width='100%';t.style.tableLayout='fixed';t.style.fontSize='11px';});
     var sheets=root.querySelectorAll('#annual-output>.a4-sheet');
-    var targets=sheets.length?Array.prototype.slice.call(sheets):[root.firstElementChild];
+    var targets=sheets.length?Array.prototype.slice.call(sheets):[root.firstElementChild];if(sheets.length){targets.forEach(function(t){var w=document.createElement('div');w.className='print-page';t.parentNode.insertBefore(w,t);w.appendChild(t);});}
     targets.forEach(function(t){if(!t)return;var h=t.scrollHeight;if(h>710)t.style.zoom=String(Math.max(0.42,710/h));});
     root.style.cssText='';
     var oldTitle=document.title;document.title=title+' - זאב ניסים';
