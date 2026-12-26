@@ -54,7 +54,7 @@
     root.querySelectorAll('table').forEach(function(t){t.style.width='100%';t.style.tableLayout='fixed';t.style.fontSize='11px';});
     var sheets=root.querySelectorAll('#annual-output>.a4-sheet');
     var targets=sheets.length?Array.prototype.slice.call(sheets):[root.firstElementChild];if(sheets.length){targets.forEach(function(t){var w=document.createElement('div');w.className='print-page';t.parentNode.insertBefore(w,t);w.appendChild(t);});}
-    targets.forEach(function(t){if(!t)return;var h=t.scrollHeight;if(h>710)t.style.zoom=String(Math.max(0.42,710/h));});
+    targets.forEach(function(t){if(!t)return;if(sheets.length>3){t.style.zoom='0.72';return;}var h=t.scrollHeight;if(h>710)t.style.zoom=String(Math.max(0.42,710/h));});
     root.style.cssText='';
     var oldTitle=document.title;document.title=title+' - זאב ניסים';
     toast('בחלון שנפתח בחר: שמור כ-PDF (A4 לרוחב)');
