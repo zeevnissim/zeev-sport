@@ -97,3 +97,6 @@ document.getElementById('ac-go').addEventListener('click',generate);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
+
+;(function(){var orig=null;document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(!b)return;var t=b.textContent||'';if(t.indexOf('לפי לוח שנה')>-1){setTimeout(function(){if(typeof window.generateAnnualPlan==='function'&&!orig){orig=window.generateAnnualPlan;window.generateAnnualPlan=function(){};}},80);}else if(orig&&(t.indexOf('הפק תוכנית')>-1||t.indexOf('הפק 8')>-1)){window.generateAnnualPlan=orig;orig=null;}},true);})();
+
