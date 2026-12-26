@@ -817,8 +817,8 @@
     status.textContent = '⏳ מחפש ברשת ומפיק מערך שיעור מותאם...';
     sourcesBox.innerHTML = '';
 
-    const apiKey = "";
-    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+    // API key is kept on the server (GEMINI_API_KEY in Vercel).
+    const apiUrl = '/api/gemini';
     const systemPrompt = `אתה מורה מומחה לחינוך גופני. החזר אך ורק אובייקט JSON תקין בעברית (ללא תגיות markdown) עם המפתחות: subject, teachGoals, opGoals, cogGoals, equip, parts (מערך של 5 אובייקטים עבור פתיחה 3 דק', מכין 7 דק', עיקרי 20 דק', מסיים 8 דק', סיכום השיעור 5 דק', כל אחד עם: part, min, exec, task, know, org).`;
 
     try {
@@ -826,9 +826,9 @@
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          tools: [{ google_search: {} }],
-          systemInstruction: { parts: [{ text: systemPrompt }] }
+          prompt,
+          systemPrompt
+          
         })
       });
       const result = await res.json();
