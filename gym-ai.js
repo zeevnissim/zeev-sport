@@ -128,7 +128,7 @@
       panel.innerHTML =
         '<div class="rounded-3xl bg-white/90 p-5 shadow-lg ring-1 ring-slate-200">' +
         '<h2 class="text-2xl font-extrabold text-slate-800">🏋️ תוכנית אימון חדר כושר</h2>' +
-        '<p class="mt-1 text-slate-600">בחר רמה, מטרה, מספר אימונים וציוד זמין — וה-AI יבנה עבורך תוכנית שבועית מסודרת.</p>' +
+        '<p class="mt-1 text-slate-600">בחר רמה, מטרה, מספר אימונים וציוד זמין — ותיבנה עבורך תוכנית שבועית מסודרת.</p>' +
         '<div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">' +
         '<div><label class="' + labelCls + '" for="gym-level">רמה</label><select id="gym-level" class="' + fieldCls + '"><option>מתחיל</option><option>מתקדם</option></select></div>' +
         '<div><label class="' + labelCls + '" for="gym-goal">מטרה</label><select id="gym-goal" class="' + fieldCls + '"><option>כוח</option><option>מסת שריר</option><option>חיטוב</option><option>ירידה במשקל</option></select></div>' +
@@ -244,7 +244,7 @@
 'use strict';
 var busy=false;
 function clean(s){if(!s)return s;var o=s;
-o=o.replace(/\/api\/gemini/gi,'השרת').replace(/הפקה מהרשת\s*\(AI\)/gi,'הפקה').replace(/הפקה מהרשת/gi,'הפקה');
+o=o.replace(/\(\s*Gemini\s*\+\s*Search\s*\)/gi,'').replace(/Gemini\s*\+\s*Search/gi,'').replace(/\(מופק עם\s*Gemini\)/gi,'').replace(/מופק עם\s*Gemini/gi,'מופק').replace(/וה-AI יבנה/g,'ותיבנה').replace(/ה-AI/g,'').replace(/\/api\/gemini/gi,'השרת').replace(/הפקה מהרשת\s*\(AI\)/gi,'הפקה').replace(/הפקה מהרשת/gi,'הפקה');
 o=o.replace(/בעזרת\s+AI/gi,'').replace(/באמצעות\s+AI/gi,'').replace(/מופעלת על ידי\s*(Google\s*)?(Gemini)?/gi,'מופעלת').replace(/מופעל על ידי\s*(Google\s*)?(Gemini)?/gi,'מופעל');
 o=o.replace(/Google\s+Gemini/gi,'').replace(/Gemini/gi,'').replace(/Google/gi,'').replace(/גוגל/g,'').replace(/ג[׳'׳]?מינאי/g,'').replace(/גמינאי/g,'');
 o=o.replace(/מפתח ה-API/gi,'המפתח').replace(/מפתח API/gi,'מפתח').replace(/\bAPI\b/g,'').replace(/\(AI\)/gi,'').replace(/\bAI\b/gi,'');
