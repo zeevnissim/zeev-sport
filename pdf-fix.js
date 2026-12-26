@@ -28,7 +28,7 @@
   function activeKind(){var p=document.querySelector('.tab-panel.active');var id=p?p.id:'';
     if(id.indexOf('annual')>-1)return 'annual';if(id.indexOf('crossfit')>-1)return 'crossfit';
     if(id.indexOf('gym')>-1)return 'gym';if(id.indexOf('ai')>-1)return 'ai';return 'single';}
-  function sourceFor(kind){var map={single:'single-export-area',annual:'annual-output',crossfit:'cf-export-area',gym:'gym-output',ai:'ai-export-area'};return document.getElementById(map[kind]);}
+  function sourceFor(kind){var map={single:'single-export-area',annual:'annual-output',crossfit:'cf-export-area',gym:'gym-output',ai:'ai-export-area'};if(kind==='annual'&&window.__annualFull){var d=document.createElement('div');d.id='annual-output';d.innerHTML=window.__annualFull;return d;}return document.getElementById(map[kind]);}
   var NAMES={single:'מערך שיעור',annual:'תוכנית שנתית',crossfit:'קרוספיט',gym:'חדר כושר',ai:'מערך שיעור'};
   function toast(m){if(typeof window.showToast==='function')window.showToast(m);}
   function cleanClone(src){
