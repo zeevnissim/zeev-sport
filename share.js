@@ -18,3 +18,4 @@ function init(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
+(function(){function small(){var b=document.querySelector('#share-box>button');if(!b)return;b.textContent='⋮';b.title='שיתוף האתר';b.setAttribute('aria-label','שיתוף האתר');b.style.cssText='width:44px;height:44px;padding:0;border:0;border-radius:50%;background:#c8102e;color:#fff;font-size:26px;line-height:44px;font-weight:900;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)'}setInterval(small,500);small()})();
