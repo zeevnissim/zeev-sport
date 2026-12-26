@@ -360,3 +360,27 @@ window.fetch=function(input,init){
   return prevFetch.call(this,input,init);
 };
 })();
+
+/* Gym advanced: fixed A/B/C split so weekly set totals add up */
+(function(){
+'use strict';
+var prevFetch=window.fetch;
+window.fetch=function(input,init){
+  try{
+    var url=typeof input==='string'?input:(input&&input.url)||'';
+    if(url.indexOf('/api/gemini')>-1&&init&&init.body){
+      var data=JSON.parse(init.body);
+      var levelEl=document.getElementById('gym-level');
+      var daysEl=document.getElementById('gym-days');
+      if(data.prompt&&data.prompt.indexOf('בנה תוכנית אימון חדר כושר')===0&&levelEl&&levelEl.value==='מתקדם'){
+        var days=daysEl?daysEl.value:'6';
+        data.prompt=data.prompt+'\nחלוקת מתקדם קבועה ומחייבת, כדי שהסכומים יסתדרו: תוכנית A = חזה (שריר גדול) + כתפיים + יד אחורית בלבד. תוכנית B = גב (שריר גדול) + יד קדמית בלבד. תוכנית C = רגליים (שריר גדול) + תאומים/בטן בלבד. אסור שאותו שריר יופיע ביותר מתוכנית אחת מבין A/B/C, ואסור להוסיף שריר גדול שני לאותה תוכנית. '+
+        (days==='6'?'ב-6 אימונים כל תוכנית מתבצעת פעמיים בשבוע, ולכן: בכל תוכנית השריר הגדול מקבל בדיוק 6-7 סטים באימון (למשל 3+3 או 4+3 בשני תרגילים), כך שהסך השבועי הוא 12-14 סטים; כל שריר קטן מקבל בדיוק 4 סטים באימון, כך שהסך השבועי הוא 8 סטים. אל תיתן לשריר גדול 4 סטים בלבד באימון ואל תיתן לשריר קטן יותר מ-4 סטים באימון. ':'ב-'+days+' אימונים סדר A,B,C מחזורי; בכל תוכנית השריר הגדול עד 9 סטים וכל שריר קטן 4-6 סטים באימון, והסך השבועי לעולם לא יחרוג מ-15 לשריר גדול ומ-8 לשריר קטן; התקרות גוברות על היעד השבועי כאשר התדירות אינה מאפשרת את שניהם. ')+
+        'לפני הכתיבה סכם בפועל את עמודת הסטים לכל שריר בכל הטבלאות כפול מספר הפעמים שהתוכנית מתבצעת בשבוע, וודא שהסכום האמיתי בתוך הטווחים; טבלת הנפח השבועי חייבת לשקף את הסכום האמיתי הזה.';
+        init=Object.assign({},init,{body:JSON.stringify(data)});
+      }
+    }
+  }catch(err){}
+  return prevFetch.call(this,input,init);
+};
+})();
