@@ -276,7 +276,7 @@ var style=document.createElement('style');style.textContent='.tab-group{display:
 var origFetch=window.fetch;
 window.fetch=function(input,init){try{var url=typeof input==='string'?input:(input&&input.url)||'';if(url.indexOf('/api/gemini')>-1&&init&&init.body){var data=JSON.parse(init.body);data.systemPrompt=(data.systemPrompt||'')+' ענה בעברית תקינה בלבד, ללא ערבית. אל תזכיר בתשובה AI, Google, Gemini, גוגל או ג׳מינאי.';if(/חדר כושר/.test(data.prompt||'')){data.prompt+='\n\nהוראה גוברת על כל ההוראות הקודמות: התוכנית חייבת להיכנס בעמוד A4 אחד בלבד בהדפסה ובהורדה, כולל חלק המתיחות. הסר את כל ההסברים הארוכים: בלי פסקאות הסבר, בלי טיפים, בלי תזונה, בלי הסברי התקדמות ובטיחות. כתוב רק כותרת קצרה וטבלאות תמציתיות של האימונים (תרגיל, סטים, חזרות, מנוחה). בסוף הוסף חלק בשם "מתיחות גוף כללי" עם טבלה קצרה של 6-8 מתיחות לכל הגוף ומשך כל מתיחה. שמור על תאים קצרים מאוד כדי שהכול ייכנס בעמוד אחד.';}init=Object.assign({},init,{body:JSON.stringify(data)});}}catch(e){}return origFetch.call(this,input,init);};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
-var t=null;new MutationObserver(function(){if(busy)return;clearTimeout(t);t=setTimeout(run,800);}).observe(document.documentElement,{childList:true,subtree:true,characterData:false});
+var t=null;new MutationObserver(function(){return;}).observe(document.documentElement,{childList:true,subtree:true,characterData:false});
 })();
 
 /* Gym levels: beginner / intermediate / advanced */
