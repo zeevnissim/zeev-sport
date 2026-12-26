@@ -53,7 +53,7 @@
         if (!r.ok) throw new Error((data && data.error) || ('שגיאת שרת ' + r.status));
         var parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
         var text = (parts || []).map(function (p) { return p.text || ''; }).join('');
-        if (!text) throw new Error('לא התקבלה תשובה מה-AI. נסה שוב.');
+        if (!text) throw new Error('לא התקבלה תשובה. נסה שוב.');
         return text;
       });
     });
@@ -119,7 +119,7 @@
       btn.type = 'button';
       btn.className = firstBtn.className.replace('active', '');
       btn.setAttribute('data-tab', 'gym');
-      btn.textContent = '🏋️ חדר כושר בעזרת AI';
+      btn.textContent = '🏋️ חדר כושר';
       nav.appendChild(btn);
 
       var panel = document.createElement('section');
@@ -127,7 +127,7 @@
       panel.className = 'tab-panel';
       panel.innerHTML =
         '<div class="rounded-3xl bg-white/90 p-5 shadow-lg ring-1 ring-slate-200">' +
-        '<h2 class="text-2xl font-extrabold text-slate-800">🏋️ תוכנית אימון חדר כושר בעזרת AI</h2>' +
+        '<h2 class="text-2xl font-extrabold text-slate-800">🏋️ תוכנית אימון חדר כושר</h2>' +
         '<p class="mt-1 text-slate-600">בחר רמה, מטרה, מספר אימונים וציוד זמין — וה-AI יבנה עבורך תוכנית שבועית מסודרת.</p>' +
         '<div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">' +
         '<div><label class="' + labelCls + '" for="gym-level">רמה</label><select id="gym-level" class="' + fieldCls + '"><option>מתחיל</option><option>מתקדם</option></select></div>' +
@@ -187,7 +187,7 @@
       box.id = 'annual-ai-box';
       box.className = 'mt-5 rounded-3xl bg-indigo-50 p-5 ring-1 ring-indigo-200';
       box.innerHTML =
-        '<h3 class="text-xl font-extrabold text-indigo-900">✨ הפקת תוכנית שנתית בעזרת AI</h3>' +
+        '<h3 class="text-xl font-extrabold text-indigo-900">✨ הפקת תוכנית שנתית</h3>' +
         '<p class="mt-1 text-slate-600">התוכנית תופק לפי הנושאים שסימנת למעלה, ובתוספת הכיתה והדגשים שתבחר כאן.</p>' +
         '<div class="mt-4 grid gap-4 sm:grid-cols-2">' +
         '<div><label class="' + labelCls + '" for="annual-ai-grade">כיתה / קבוצת גיל</label><select id="annual-ai-grade" class="' + fieldCls + '">' +
@@ -202,7 +202,7 @@
       var annualOut = document.getElementById('annual-output');
       if (annualOut && annualOut.parentElement === annual) annual.insertBefore(box, annualOut);
       else annual.appendChild(box);
-      wireExport('annual-ai', 'תוכנית הוראה שנתית AI');
+      wireExport('annual-ai', 'תוכנית שנתית');
 
       document.getElementById('annual-ai-generate').addEventListener('click', function () {
         var genBtn = this, status = document.getElementById('annual-ai-status'), out = document.getElementById('annual-ai-output');
@@ -254,7 +254,7 @@ return o;}
 function isAiTab(n){var e=n.nodeType===1?n:n.parentElement;return e&&e.closest&&e.closest('[data-tab="ai"]');}
 function cleanDom(){if(!document.body)return;var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:function(n){var p=n.parentElement;if(!p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName)||isAiTab(n))return NodeFilter.FILTER_REJECT;return NodeFilter.FILTER_ACCEPT;}});var nodes=[];while(w.nextNode())nodes.push(w.currentNode);nodes.forEach(function(n){var v=clean(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;});
 document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(function(e){if(isAiTab(e))return;['placeholder','title','aria-label'].forEach(function(a){if(e.hasAttribute(a)){var v=clean(e.getAttribute(a));if(v!==e.getAttribute(a))e.setAttribute(a,v);}});});
-var goal=document.querySelector('#gymGoal option[value="muscle"]');if(goal&&goal.textContent!=='בניית מסת שריר (היפרטרופיה)')goal.textContent='בניית מסת שריר (היפרטרופיה)';
+var goal=document.querySelector('#gym-goal option[value="muscle"]');if(goal&&goal.textContent!=='בניית מסת שריר (היפרטרופיה)')goal.textContent='בניית מסת שריר (היפרטרופיה)';
 if(document.title)document.title=clean(document.title);}
 function arrange(){var q=function(t){return document.querySelector('[data-tab="'+t+'"]');};var single=q('single'),annual=q('annual'),cross=q('crossfit'),gym=q('gym'),ai=q('ai');if(!single||!annual||!cross||!gym||!ai)return;
 var setT=function(e,v){if(e.textContent!==v)e.textContent=v;};setT(single,'📘 מערך שיעור בודד');setT(annual,'📅 תוכנית שנתית');setT(cross,'🏋️ קרוספיט');setT(gym,'💪 חדר כושר');setT(ai,'🤖 הפקה בעזרת AI');
@@ -265,7 +265,7 @@ var row=document.createElement('div');row.className='tab-group-row';row.appendCh
 box.insertBefore(group,box.firstChild);box.appendChild(cross);box.appendChild(gym);box.appendChild(ai);}
 var stretches='<div id="gym-stretches"><h3>מתיחות גוף כללי</h3><div style="overflow-x:auto"><table class="ai-table"><tr><th>מתיחה</th><th>אזור</th><th>משך</th></tr>'+
 [['מתיחת צוואר לצדדים','צוואר וכתפיים','20 שניות לכל צד'],['מתיחת חזה בפתח דלת','חזה וכתפיים','30 שניות'],['מתיחת גב עליון','גב עליון','30 שניות'],['כפיפה קדימה בעמידה','ירך אחורית וגב','30 שניות'],['מתיחת ארבע ראשי בעמידה','ירך קדמית','30 שניות לכל רגל'],['מתיחת מכרעים','מכופפי ירך','30 שניות לכל צד'],['מתיחת שוקיים לקיר','שוקיים','30 שניות לכל רגל'],['מתיחת ישבן בשכיבה','ישבן','30 שניות לכל צד']].map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>';}).join('')+'</table></div></div>';
-function compact(){var el=document.getElementById('gymResult');if(!el||!el.querySelector('table'))return;
+function compact(){var el=document.getElementById('gym-output');if(!el||!el.querySelector('table'))return;
 el.querySelectorAll('p').forEach(function(p){p.remove();});
 Array.prototype.slice.call(el.querySelectorAll('h3,h4')).forEach(function(h){if(/הסבר|טיפים|תזונה|התקדמות|בטיחות|הערות|סיכום|עקרונות/.test(h.textContent)){var n=h.nextElementSibling;h.remove();while(n&&!/^H[34]$/.test(n.tagName)){var x=n;n=n.nextElementSibling;x.remove();}}});
 el.querySelectorAll('li').forEach(function(li){if(li.textContent.trim().length>100)li.remove();});
