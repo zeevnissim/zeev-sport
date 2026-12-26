@@ -60,7 +60,7 @@
     toast('בחלון שנפתח בחר: שמור כ-PDF (A4 לרוחב)');
     function cleanup(){root.style.display='none';document.title=oldTitle;window.removeEventListener('afterprint'leanup);}
     window.addEventListener('afterprint',cleanup);
-    if(location.search.indexOf('pdfpreview')>-1){root.style.cssText='display:block;position:fixed;inset:0;overflow:auto;z-index:99999;background:#fff;padding:24px;direction:rtl;text-align:right;font-family:Arial,sans-serif';}else{setTimeout(function(){window.print();},400);}}
+    if(location.search.indexOf('pdfpreview')>-1){root.style.cssText='display:block;position:fixed;inset:0;overflow:auto;z-index:99999;background:#fff;padding:24px;direction:rtl;text-align:right;font-family:Arial,sans-serif';}else{setTimeout(function(){if(location.search.indexOf('pdfpreview=1')>-1){root.style.cssText='display:block;position:fixed;inset:0;overflow:auto;background:#fff;z-index:99999;padding:20px;direction:rtl';}else{window.print();}},400);}}
   function exportWord(src,filename){
     if(!src||!src.textContent.trim()){toast('יש להפיק קודם תוכן, ואז להוריד ל-Word');return;}
     var clone=cleanClone(src);
