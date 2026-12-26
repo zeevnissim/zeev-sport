@@ -1,0 +1,239 @@
+/* Zeev Sport - Gym AI tab + Annual plan AI (uses existing /api/gemini server function) */
+(function () {
+  if (window.__zeevGymAiLoaded) return;
+  window.__zeevGymAiLoaded = true;
+
+  var SYS = 'אתה מאמן כושר ומורה לחינוך גופני מנוסה בישראל. ענה בעברית בלבד, בצורה מסודרת וברורה, עם כותרות (##), רשימות וטבלאות Markdown כשמתאים. אל תמציא עובדות רפואיות; הוסף הערת בטיחות קצרה כשמתאים.';
+
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function inline(s) { return esc(s).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>'); }
+
+  function renderMarkdown(md) {
+    var lines = String(md || '').replace(/\r/g, '').split('\n');
+    var html = '', inList = false, table = [];
+    function closeList() { if (inList) { html += '</ul>'; inList = false; } }
+    function flushTable() {
+      if (!table.length) return;
+      var rows = table.filter(function (r) { return !/^\|[\s:|-]+\|$/.test(r.trim()); });
+      if (rows.length) {
+        html += '<div style="overflow-x:auto"><table class="ai-table">';
+        rows.forEach(function (r, i) {
+          var cells = r.trim().replace(/^\||\|$/g, '').split('|');
+          html += '<tr>' + cells.map(function (c) {
+            return (i === 0 ? '<th>' : '<td>') + inline(c.trim()) + (i === 0 ? '</th>' : '</td>');
+          }).join('') + '</tr>';
+        });
+        html += '</table></div>';
+      }
+      table = [];
+    }
+    lines.forEach(function (line) {
+      var t = line.trim();
+      if (/^\|.*\|$/.test(t)) { closeList(); table.push(t); return; }
+      flushTable();
+      if (!t) { closeList(); return; }
+      if (/^###\s+/.test(t)) { closeList(); html += '<h4>' + inline(t.replace(/^###\s+/, '')) + '</h4>'; }
+      else if (/^##\s+/.test(t)) { closeList(); html += '<h3>' + inline(t.replace(/^##\s+/, '')) + '</h3>'; }
+      else if (/^#\s+/.test(t)) { closeList(); html += '<h3>' + inline(t.replace(/^#\s+/, '')) + '</h3>'; }
+      else if (/^[-*•]\s+/.test(t)) { if (!inList) { html += '<ul>'; inList = true; } html += '<li>' + inline(t.replace(/^[-*•]\s+/, '')) + '</li>'; }
+      else if (/^\d+[.)]\s+/.test(t)) { if (!inList) { html += '<ul>'; inList = true; } html += '<li>' + inline(t) + '</li>'; }
+      else { closeList(); html += '<p>' + inline(t) + '</p>'; }
+    });
+    flushTable(); closeList();
+    return html;
+  }
+
+  function callGemini(prompt) {
+    return fetch('/api/gemini', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: prompt, systemPrompt: SYS })
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (data) {
+        if (!r.ok) throw new Error((data && data.error) || ('שגיאת שרת ' + r.status));
+        var parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
+        var text = (parts || []).map(function (p) { return p.text || ''; }).join('');
+        if (!text) throw new Error('לא התקבלה תשובה מה-AI. נסה שוב.');
+        return text;
+      });
+    });
+  }
+
+  function downloadWord(title, el) {
+    var body = '<html dir="rtl" lang="he"><head><meta charset="utf-8"><title>' + esc(title) + '</title>' +
+      '<style>body{font-family:Arial,sans-serif;direction:rtl;text-align:right}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:6px;text-align:right}th{background:#eef2ff}</style></head><body>' +
+      '<h1>' + esc(title) + '</h1><p>עורך: זאב ניסים</p>' + el.innerHTML + '</body></html>';
+    var blob = new Blob(['\ufeff' + body], { type: 'application/msword' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = title + '.doc';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  }
+
+  function printEl(title, el) {
+    var w = window.open('', '_blank');
+    if (!w) { alert('הדפדפן חסם חלון חדש. אפשר חלונות קופצים ונסה שוב.'); return; }
+    w.document.write('<html dir="rtl" lang="he"><head><meta charset="utf-8"><title>' + esc(title) + '</title>' +
+      '<style>body{font-family:Arial,sans-serif;direction:rtl;padding:24px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:6px;text-align:right}th{background:#eef2ff}</style></head><body>' +
+      '<h1>' + esc(title) + '</h1><p>עורך: זאב ניסים</p>' + el.innerHTML + '</body></html>');
+    w.document.close(); w.focus();
+    setTimeout(function () { w.print(); }, 300);
+  }
+
+  function downloadPdf(title, el) {
+    if (typeof window.html2pdf === 'function') {
+      window.html2pdf().set({ margin: 10, filename: title + '.pdf', html2canvas: { scale: 2 }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } }).from(el).save();
+    } else { printEl(title, el); }
+  }
+
+  function wireExport(prefix, title) {
+    var out = document.getElementById(prefix + '-output');
+    document.getElementById(prefix + '-word').addEventListener('click', function () { downloadWord(title, out); });
+    document.getElementById(prefix + '-pdf').addEventListener('click', function () { downloadPdf(title, out); });
+    document.getElementById(prefix + '-print').addEventListener('click', function () { printEl(title, out); });
+  }
+
+  var fieldCls = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-400';
+  var labelCls = 'block text-sm font-bold text-slate-700 mb-1';
+  var btnCls = 'rounded-xl bg-indigo-600 px-5 py-2.5 font-bold text-white shadow hover:bg-indigo-700 disabled:opacity-50';
+  var ghostCls = 'rounded-xl border border-slate-300 bg-white px-4 py-2 font-bold text-slate-700 hover:bg-slate-50';
+
+  function exportBar(prefix) {
+    return '<div id="' + prefix + '-export" class="mt-4 hidden flex-wrap gap-2">' +
+      '<button type="button" id="' + prefix + '-word" class="' + ghostCls + '">📄 הורד ל-Word</button>' +
+      '<button type="button" id="' + prefix + '-pdf" class="' + ghostCls + '">🖨️ הורד / שמור PDF</button>' +
+      '<button type="button" id="' + prefix + '-print" class="' + ghostCls + '">הדפסה</button></div>';
+  }
+
+  function init() {
+    var style = document.createElement('style');
+    style.textContent = '.ai-output{line-height:1.8;color:#1e293b}.ai-output h3{font-size:1.25rem;font-weight:800;color:#3730a3;margin:1.1em 0 .4em}.ai-output h4{font-size:1.05rem;font-weight:800;margin:.9em 0 .3em}.ai-output ul{list-style:disc;padding-inline-start:1.4em;margin:.4em 0}.ai-output p{margin:.45em 0}.ai-table{border-collapse:collapse;width:100%;margin:.6em 0;font-size:.92rem}.ai-table th,.ai-table td{border:1px solid #cbd5e1;padding:7px 9px;text-align:right;vertical-align:top}.ai-table th{background:#eef2ff;font-weight:800}';
+    document.head.appendChild(style);
+
+    /* ---------- Gym AI tab ---------- */
+    var firstBtn = document.querySelector('.tab-btn');
+    var nav = firstBtn ? firstBtn.parentElement : null;
+    if (nav && !document.getElementById('panel-gym')) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = firstBtn.className;
+      btn.setAttribute('data-tab', 'gym');
+      btn.textContent = '🏋️ חדר כושר בעזרת AI';
+      nav.appendChild(btn);
+
+      var panel = document.createElement('section');
+      panel.id = 'panel-gym';
+      panel.className = 'tab-panel';
+      panel.innerHTML =
+        '<div class="rounded-3xl bg-white/90 p-5 shadow-lg ring-1 ring-slate-200">' +
+        '<h2 class="text-2xl font-extrabold text-slate-800">🏋️ תוכנית אימון חדר כושר בעזרת AI</h2>' +
+        '<p class="mt-1 text-slate-600">בחר רמה, מטרה, מספר אימונים וציוד זמין — וה-AI יבנה עבורך תוכנית שבועית מסודרת.</p>' +
+        '<div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">' +
+        '<div><label class="' + labelCls + '" for="gym-level">רמה</label><select id="gym-level" class="' + fieldCls + '"><option>מתחיל</option><option>מתקדם</option></select></div>' +
+        '<div><label class="' + labelCls + '" for="gym-goal">מטרה</label><select id="gym-goal" class="' + fieldCls + '"><option>כוח</option><option>מסת שריר</option><option>חיטוב</option><option>ירידה במשקל</option></select></div>' +
+        '<div><label class="' + labelCls + '" for="gym-days">מספר אימונים בשבוע</label><select id="gym-days" class="' + fieldCls + '"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></div>' +
+        '<div><label class="' + labelCls + '" for="gym-duration">משך אימון</label><select id="gym-duration" class="' + fieldCls + '"><option>45 דקות</option><option selected>60 דקות</option><option>75 דקות</option><option>90 דקות</option></select></div>' +
+        '<div><label class="' + labelCls + '" for="gym-equipment">ציוד זמין</label><select id="gym-equipment" class="' + fieldCls + '"><option>חדר כושר מלא</option><option>משקולות חופשיות בלבד</option><option>מכשירים בלבד</option><option>בית — משקל גוף וגומיות</option><option>בית — משקולות יד</option></select></div>' +
+        '<div><label class="' + labelCls + '" for="gym-notes">מגבלות / דגשים (לא חובה)</label><input id="gym-notes" class="' + fieldCls + '" placeholder="לדוגמה: כאבי גב, דגש על רגליים"></div>' +
+        '</div>' +
+        '<div class="mt-5 flex flex-wrap items-center gap-3"><button type="button" id="gym-generate" class="' + btnCls + '">✨ הפק תוכנית אימון בעזרת AI</button>' +
+        '<span id="gym-status" class="text-sm font-semibold text-slate-600"></span></div>' +
+        exportBar('gym') +
+        '<div id="gym-output" class="ai-output mt-5 rounded-2xl bg-slate-50 p-5 ring-1 ring-slate-200 hidden"></div>' +
+        '</div>';
+      var aiPanel = document.getElementById('panel-ai');
+      if (aiPanel && aiPanel.parentElement) aiPanel.parentElement.appendChild(panel);
+      else document.querySelector('main').appendChild(panel);
+
+      btn.addEventListener('click', function () {
+        if (typeof window.switchTab === 'function') window.switchTab('gym');
+        else {
+          document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.toggle('active', p.id === 'panel-gym'); });
+          document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === 'gym'); });
+        }
+      });
+      wireExport('gym', 'תוכנית אימון חדר כושר');
+
+      document.getElementById('gym-generate').addEventListener('click', function () {
+        var genBtn = this, status = document.getElementById('gym-status'), out = document.getElementById('gym-output');
+        var level = document.getElementById('gym-level').value;
+        var goal = document.getElementById('gym-goal').value;
+        var days = document.getElementById('gym-days').value;
+        var duration = document.getElementById('gym-duration').value;
+        var equipment = document.getElementById('gym-equipment').value;
+        var notes = document.getElementById('gym-notes').value.trim();
+        var prompt = 'בנה תוכנית אימון חדר כושר שבועית בעברית.\n' +
+          'רמה: ' + level + '\nמטרה: ' + goal + '\nמספר אימונים בשבוע: ' + days + '\nמשך כל אימון: ' + duration + '\nציוד זמין: ' + equipment +
+          (notes ? '\nמגבלות ודגשים: ' + notes : '') +
+          '\nהתוכנית תכלול: 1) סקירה קצרה וחלוקת האימונים לימים. 2) לכל יום אימון טבלה עם התרגיל, סטים, חזרות וזמן מנוחה. 3) חימום ושחרור. 4) התקדמות הדרגתית ל-4 שבועות. 5) דגשי טכניקה ובטיחות. 6) המלצות כלליות להתאוששות ותזונה. התאם את העומס והמורכבות לרמה שנבחרה.';
+        genBtn.disabled = true; status.textContent = 'מפיק תוכנית בעזרת AI… זה עשוי לקחת כחצי דקה.';
+        callGemini(prompt).then(function (text) {
+          out.innerHTML = renderMarkdown(text);
+          out.classList.remove('hidden');
+          var bar = document.getElementById('gym-export'); bar.classList.remove('hidden'); bar.classList.add('flex');
+          status.textContent = 'התוכנית הופקה בהצלחה ✔';
+          out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }).catch(function (e) {
+          status.textContent = 'שגיאה: ' + e.message;
+        }).then(function () { genBtn.disabled = false; });
+      });
+    }
+
+    /* ---------- Annual plan AI ---------- */
+    var annual = document.getElementById('panel-annual');
+    if (annual && !document.getElementById('annual-ai-box')) {
+      var box = document.createElement('div');
+      box.id = 'annual-ai-box';
+      box.className = 'mt-5 rounded-3xl bg-indigo-50 p-5 ring-1 ring-indigo-200';
+      box.innerHTML =
+        '<h3 class="text-xl font-extrabold text-indigo-900">✨ הפקת תוכנית שנתית בעזרת AI</h3>' +
+        '<p class="mt-1 text-slate-600">התוכנית תופק לפי הנושאים שסימנת למעלה, ובתוספת הכיתה והדגשים שתבחר כאן.</p>' +
+        '<div class="mt-4 grid gap-4 sm:grid-cols-2">' +
+        '<div><label class="' + labelCls + '" for="annual-ai-grade">כיתה / קבוצת גיל</label><select id="annual-ai-grade" class="' + fieldCls + '">' +
+        ['כללי', "א'", "ב'", "ג'", "ד'", "ה'", "ו'", "ז'", "ח'", "ט'", "י'", "י\"א", "י\"ב"].map(function (g) { return '<option>' + g + '</option>'; }).join('') +
+        '</select></div>' +
+        '<div><label class="' + labelCls + '" for="annual-ai-notes">דגשים נוספים (לא חובה)</label><input id="annual-ai-notes" class="' + fieldCls + '" placeholder="לדוגמה: דגש על כושר גופני ושיתוף פעולה"></div>' +
+        '</div>' +
+        '<div class="mt-4 flex flex-wrap items-center gap-3"><button type="button" id="annual-ai-generate" class="' + btnCls + '">✨ הפק תוכנית שנתית בעזרת AI</button>' +
+        '<span id="annual-ai-status" class="text-sm font-semibold text-slate-600"></span></div>' +
+        exportBar('annual-ai') +
+        '<div id="annual-ai-output" class="ai-output mt-5 rounded-2xl bg-white p-5 ring-1 ring-slate-200 hidden"></div>';
+      var annualOut = document.getElementById('annual-output');
+      if (annualOut && annualOut.parentElement === annual) annual.insertBefore(box, annualOut);
+      else annual.appendChild(box);
+      wireExport('annual-ai', 'תוכנית הוראה שנתית AI');
+
+      document.getElementById('annual-ai-generate').addEventListener('click', function () {
+        var genBtn = this, status = document.getElementById('annual-ai-status'), out = document.getElementById('annual-ai-output');
+        var subjects = [];
+        annual.querySelectorAll('input[type="checkbox"]:checked').forEach(function (cb) {
+          if (box.contains(cb)) return;
+          var label = cb.closest('label');
+          var text = label ? label.textContent.trim() : (cb.value || '');
+          if (text && subjects.indexOf(text) === -1) subjects.push(text);
+        });
+        if (!subjects.length) { status.textContent = 'בחר לפחות נושא אחד למעלה לפני ההפקה.'; return; }
+        var grade = document.getElementById('annual-ai-grade').value;
+        var notes = document.getElementById('annual-ai-notes').value.trim();
+        var prompt = 'בנה תוכנית הוראה שנתית בחינוך גופני בעברית לשנת לימודים בישראל (ספטמבר עד יוני).\n' +
+          'נושאי ההוראה שנבחרו: ' + subjects.join(', ') + '\nכיתה / קבוצת גיל: ' + grade +
+          (notes ? '\nדגשים: ' + notes : '') +
+          '\nהתוכנית תכלול: 1) מטרות שנתיות. 2) טבלה חודשית: חודש, יחידת הוראה ונושא, מטרות, מספר שיעורים משוער ודרך הערכה. 3) חלוקה הגיונית של הנושאים לאורך השנה עם התקדמות הדרגתית. 4) דגשי בטיחות והתאמה לגיל. שמור על תשובה ממוקדת ולא ארוכה מדי.';
+        genBtn.disabled = true; status.textContent = 'מפיק תוכנית שנתית בעזרת AI… זה עשוי לקחת כחצי דקה.';
+        callGemini(prompt).then(function (text) {
+          out.innerHTML = renderMarkdown(text);
+          out.classList.remove('hidden');
+          var bar = document.getElementById('annual-ai-export'); bar.classList.remove('hidden'); bar.classList.add('flex');
+          status.textContent = 'התוכנית השנתית הופקה בהצלחה ✔';
+          out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }).catch(function (e) {
+          status.textContent = 'שגיאה: ' + e.message;
+        }).then(function () { genBtn.disabled = false; });
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
