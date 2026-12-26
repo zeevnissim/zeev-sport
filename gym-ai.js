@@ -338,3 +338,25 @@ else sync(false);
 var t=null;
 new MutationObserver(function(){clearTimeout(t);t=setTimeout(function(){sync(false);},60);}).observe(document.documentElement,{childList:true,subtree:true});
 })();
+
+/* Gym: exercise tables are mandatory */
+(function(){
+'use strict';
+var prevFetch=window.fetch;
+window.fetch=function(input,init){
+  try{
+    var url=typeof input==='string'?input:(input&&input.url)||'';
+    if(url.indexOf('/api/gemini')>-1&&init&&init.body){
+      var data=JSON.parse(init.body);
+      if(data.prompt&&data.prompt.indexOf('בנה תוכנית אימון חדר כושר')===0){
+        var levelEl=document.getElementById('gym-level');
+        var level=levelEl?levelEl.value:'מתחיל';
+        var need=level==='מתחיל'?'טבלת תרגילים אחת מלאה של אימון גוף מלא (8-10 תרגילים) החוזרת בשלושת האימונים':level==='בינוני'?'שתי טבלאות תרגילים מלאות ונפרדות: תוכנית A ותוכנית B (6-8 תרגילים בכל אחת)':'שלוש טבלאות תרגילים מלאות ונפרדות: תוכנית A, תוכנית B ותוכנית C (6-7 תרגילים בכל אחת)';
+        data.prompt=data.prompt+'\nחובה מוחלטת: אחרי טבלת החלוקה השבועית ולפני המתיחות, כלול '+need+', עם עמודות: תרגיל | שריר עיקרי | סטים | חזרות. תוכנית בלי טבלאות התרגילים האלה היא תוכנית חסרה ואסורה. קצר את שאר החלקים כדי שהכול ייכנס בעמוד אחד, אבל אל תשמיט שום טבלת תרגילים.';
+        init=Object.assign({},init,{body:JSON.stringify(data)});
+      }
+    }
+  }catch(err){}
+  return prevFetch.call(this,input,init);
+};
+})();
