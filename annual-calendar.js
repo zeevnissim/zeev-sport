@@ -40,7 +40,7 @@ while(d<=end){if(days.indexOf(d.getDay())>-1&&!isVac(d,vacs)){var sun=addD(d,-d.
 var slots=[],wk=0;
 Object.keys(weeks).sort(function(a,b){return a-b;}).forEach(function(k){var c=weeks[k],pick=[];
 if(c.length>=sh){for(var i=0;i<sh;i++)pick.push(c[(wk+i)%c.length]);}
-else{pick=c.slice();while(pick.length<sh)pick.push(c[c.length-1]);}
+else{pick=c.slice();}
 pick.sort(function(a,b){return a-b;});slots=slots.concat(pick);wk++;});
 var totalSlots=slots.length;
 if(slots.length>60){var picked=[];for(var i=0;i<60;i++)picked.push(slots[Math.round(i*(slots.length-1)/59)]);slots=picked;}
