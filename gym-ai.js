@@ -384,3 +384,26 @@ window.fetch=function(input,init){
   return prevFetch.call(this,input,init);
 };
 })();
+
+/* Gym advanced: exact row template (overrides exercise counts above) */
+(function(){
+'use strict';
+var prevFetch=window.fetch;
+window.fetch=function(input,init){
+  try{
+    var url=typeof input==='string'?input:(input&&input.url)||'';
+    if(url.indexOf('/api/gemini')>-1&&init&&init.body){
+      var data=JSON.parse(init.body);
+      var levelEl=document.getElementById('gym-level');
+      var daysEl=document.getElementById('gym-days');
+      if(data.prompt&&data.prompt.indexOf('בנה תוכנית אימון חדר כושר')===0&&levelEl&&levelEl.value==='מתקדם'){
+        var six=daysEl&&daysEl.value==='6';
+        data.prompt=data.prompt+'\nתבנית שורות מדויקת למתקדם, גוברת על כל מספר תרגילים שנאמר קודם: בכל טבלה השריר הגדול מופיע בדיוק בשני תרגילים, וכל שריר קטן מופיע בדיוק בתרגיל אחד. אסור תרגיל שלישי לשריר גדול ואסור תרגיל שני לשריר קטן. תוכנית A בדיוק 4 שורות: חזה, חזה, כתפיים, יד אחורית. תוכנית B בדיוק 3 שורות: גב, גב, יד קדמית. תוכנית C בדיוק 4 שורות: רגליים, רגליים, תאומים, בטן. '+
+        (six?'ב-6 אימונים: שני תרגילי השריר הגדול הם 3+3 או 4+3 סטים (סך 6-7 באימון, 12-14 בשבוע כי התוכנית מתבצעת פעמיים), ותרגיל השריר הקטן הוא בדיוק 4 סטים (8 בשבוע). לדוגמה חזה 4+3=7 באימון ו-14 בשבוע; גב 3+3=6 באימון ו-12 בשבוע; כתפיים 4 באימון ו-8 בשבוע. אסור שסכום הסטים של שריר גדול בטבלה אחת יעלה על 7 ב-6 אימונים, ואסור ששריר קטן יקבל יותר מ-4 סטים בטבלה אחת.':'שני תרגילי השריר הגדול מסתכמים לכל היותר ב-9 סטים, ותרגיל השריר הקטן הוא 4-6 סטים, בלי לחרוג מהסך השבועי.');
+        init=Object.assign({},init,{body:JSON.stringify(data)});
+      }
+    }
+  }catch(err){}
+  return prevFetch.call(this,input,init);
+};
+})();
