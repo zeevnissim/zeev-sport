@@ -61,7 +61,7 @@
 
   function downloadWord(title, el) {
     var body = '<html dir="rtl" lang="he"><head><meta charset="utf-8"><title>' + esc(title) + '</title>' +
-      '<style>body{font-family:Arial,sans-serif;direction:rtl;text-align:right}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:6px;text-align:right}th{background:#eef2ff}</style></head><body>' +
+      '<style>body{font-family:Arial,sans-serif;direction:rtl;text-align:right;font-size:11px;line-height:1.3}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:2px 4px;text-align:right}th{background:#eef2ff}</style></head><body>' +
       '<h1>' + esc(title) + '</h1><p>עורך: זאב ניסים</p>' + el.innerHTML + '</body></html>';
     var blob = new Blob(['\ufeff' + body], { type: 'application/msword' });
     var a = document.createElement('a');
@@ -75,7 +75,7 @@
     var w = window.open('', '_blank');
     if (!w) { alert('הדפדפן חסם חלון חדש. אפשר חלונות קופצים ונסה שוב.'); return; }
     w.document.write('<html dir="rtl" lang="he"><head><meta charset="utf-8"><title>' + esc(title) + '</title>' +
-      '<style>body{font-family:Arial,sans-serif;direction:rtl;padding:24px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:6px;text-align:right}th{background:#eef2ff}</style></head><body>' +
+      '<style>body{font-family:Arial,sans-serif;direction:rtl;padding:8px;font-size:11px;line-height:1.3}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:2px 4px;text-align:right}th{background:#eef2ff}</style></head><body>' +
       '<h1>' + esc(title) + '</h1><p>עורך: זאב ניסים</p>' + el.innerHTML + '</body></html>');
     w.document.close(); w.focus();
     setTimeout(function () { w.print(); }, 300);
@@ -248,7 +248,7 @@ o=o.replace(/\(\s*Gemini\s*\+\s*Search\s*\)/gi,'').replace(/Gemini\s*\+\s*Search
 o=o.replace(/בעזרת\s+AI/gi,'').replace(/באמצעות\s+AI/gi,'').replace(/מופעלת על ידי\s*(Google\s*)?(Gemini)?/gi,'מופעלת').replace(/מופעל על ידי\s*(Google\s*)?(Gemini)?/gi,'מופעל');
 o=o.replace(/Google\s+Gemini/gi,'').replace(/Gemini/gi,'').replace(/Google/gi,'').replace(/גוגל/g,'').replace(/ג[׳'׳]?מינאי/g,'').replace(/גמינאי/g,'');
 o=o.replace(/מפתח ה-API/gi,'המפתח').replace(/מפתח API/gi,'מפתח').replace(/\bAPI\b/g,'').replace(/\(AI\)/gi,'').replace(/\bAI\b/gi,'');
-o=o.replace(/[\u0600-\u06FF]+/g,'');
+o=o.replace(/[\u0600-\u06FF\u0900-\u097F\u0400-\u04FF]+/g,'');
 o=o.replace(/מה-/g,'מה').replace(/על ידי\s+דרך/g,'דרך').replace(/בעזרת\s*([.…,:;!?)]|$)/g,'$1').replace(/\s{2,}/g,' ').replace(/\s+([.,:;!?…])/g,'$1').replace(/\(\s*\)/g,'');
 return o;}
 function isAiTab(n){var e=n.nodeType===1?n:n.parentElement;return e&&e.closest&&e.closest('[data-tab="ai"]');}
