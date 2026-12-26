@@ -10,25 +10,33 @@ export default async function handler(req, res) {
   if (!prompt) {
     return res.status(400).json({ error: { message: 'Missing prompt' } });
   }
-  const payload = {
-    contents: [{ parts: [{ text: prompt }] }],
-    tools: [{ google_search: {} }]
-  };
+  const payload = { contents: [{ parts: [{ text: prompt }] }] };
   if (systemPrompt) {
     payload.systemInstruction = { parts: [{ text: systemPrompt }] };
   }
-  try {
-    const upstream = await fetch(
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent',
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-        body: JSON.stringify(payload)
+  const models = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-flash-latest'];
+  let lastStatus = 502;
+  let lastData = { error: { message: 'Failed to reach Gemini API' } };
+  for (const model of models) {
+    try {
+      const upstream = await fetch(
+        'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+          body: JSON.stringify(payload)
+        }
+      );
+      const data = await upstream.json().catch(() => ({}));
+      if (upstream.ok) {
+        return res.status(200).json(data);
       }
-    );
-    const data = await upstream.json().catch(() => ({}));
-    return res.status(upstream.status).json(data);
-  } catch (e) {
-    return res.status(502).json({ error: { message: 'Failed to reach Gemini API' } });
+      console.error('Gemini upstream error', model, upstream.status, JSON.stringify(data));
+      lastStatus = upstream.status;
+      lastData = data;
+    } catch (e) {
+      console.error('Gemini fetch failed', model, String(e));
+    }
   }
+  return res.status(lastStatus).json(lastData);
 }
