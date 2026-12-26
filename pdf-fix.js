@@ -93,3 +93,10 @@
 
 ;(function(){var s=document.createElement('style');s.textContent='@media print{#print-root{position:static!important;overflow:visible!important;height:auto!important;max-height:none!important;inset:auto!important;padding:0!important}html,body{height:auto!important;max-height:none!important;overflow:visible!important}}';document.head.appendChild(s);})();
 
+(function(){var s=document.createElement('style');s.textContent=[
+'#print-root table{border:2px solid #111!important;border-collapse:collapse!important}',
+'#print-root th,#print-root td{border:1.5px solid #111!important;padding:5px 6px!important;vertical-align:top!important}',
+'#print-root th{background:#c8102e!important;color:#fff!important;font-weight:800!important;text-align:center!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}',
+'#print-root tr:nth-child(even) td{background:#f7f7f7!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}',
+'@media print{#print-root table{border:2px solid #111!important}#print-root th,#print-root td{border:1.5px solid #111!important}}'
+].join('\n');document.head.appendChild(s)})();
