@@ -31,7 +31,7 @@
       var t = line.trim();
       if (/^\|.*\|$/.test(t)) { closeList(); table.push(t); return; }
       flushTable();
-      if (!t) { closeList(); return; }
+      if (!t || /^-{3,}$/.test(t)) { closeList(); return; }
       if (/^###\s+/.test(t)) { closeList(); html += '<h4>' + inline(t.replace(/^###\s+/, '')) + '</h4>'; }
       else if (/^##\s+/.test(t)) { closeList(); html += '<h3>' + inline(t.replace(/^##\s+/, '')) + '</h3>'; }
       else if (/^#\s+/.test(t)) { closeList(); html += '<h3>' + inline(t.replace(/^#\s+/, '')) + '</h3>'; }
@@ -117,7 +117,7 @@
     if (nav && !document.getElementById('panel-gym')) {
       var btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = firstBtn.className;
+      btn.className = firstBtn.className.replace('active', '');
       btn.setAttribute('data-tab', 'gym');
       btn.textContent = '🏋️ חדר כושר בעזרת AI';
       nav.appendChild(btn);
