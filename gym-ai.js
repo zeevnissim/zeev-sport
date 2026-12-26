@@ -278,3 +278,63 @@ window.fetch=function(input,init){try{var url=typeof input==='string'?input:(inp
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
 var t=null;new MutationObserver(function(){if(busy)return;clearTimeout(t);t=setTimeout(run,60);}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
 })();
+
+/* Gym levels: beginner / intermediate / advanced */
+(function(){
+'use strict';
+var LEVELS=['מתחיל','בינוני','מתקדם'];
+function els(){return{level:document.getElementById('gym-level'),days:document.getElementById('gym-days')};}
+function allowed(level){return level==='מתחיל'?[3]:level==='בינוני'?[3,4]:[3,4,5,6];}
+function preferred(level){return level==='מתחיל'?3:level==='בינוני'?4:6;}
+function sync(prefer){
+  var e=els();if(!e.level||!e.days)return;
+  var curLevel=e.level.value;
+  if(e.level.options.length!==3||e.level.options[1].textContent!=='בינוני'){
+    e.level.innerHTML=LEVELS.map(function(x){return '<option>'+x+'</option>';}).join('');
+    e.level.value=LEVELS.indexOf(curLevel)>-1?curLevel:'מתחיל';
+  }
+  var list=allowed(e.level.value),sig=list.join(',');
+  var curDays=parseInt(e.days.value,10);
+  if(e.days.getAttribute('data-level-days')!==sig){
+    e.days.innerHTML=list.map(function(n){return '<option value="'+n+'">'+n+' אימונים בשבוע</option>';}).join('');
+    e.days.setAttribute('data-level-days',sig);
+  }
+  e.days.value=String(prefer?preferred(e.level.value):(list.indexOf(curDays)>-1?curDays:preferred(e.level.value)));
+  if(!e.level.getAttribute('data-level-sync')){
+    e.level.setAttribute('data-level-sync','1');
+    e.level.addEventListener('change',function(){sync(true);});
+  }
+}
+function rules(){
+  sync(false);
+  var e=els(),level=e.level?e.level.value:'מתחיל',days=e.days?e.days.value:'3';
+  var common='\nהוראת רמת חדר כושר גוברת על כל הוראה קודמת סותרת: הרמה שנבחרה היא '+level+', ומספר אימוני הכוח בשבוע הוא בדיוק '+days+'. '+
+  'פתח בטבלת חלוקה שבועית אחת הכוללת את כל שבעת ימי השבוע (ראשון עד שבת), ובה לכל יום מצוין במפורש שם האימון או "מנוחה או אירובי קל". '+
+  'רק טבלאות, בלי הסברים ארוכים ובלי פסקאות; עמוד אחד; בסוף חלק "מתיחות גוף כללי" בטבלה. אל תחרוג ממספר אימוני הכוח שנבחר ואל תוסיף אימון כוח בימי המנוחה/אירובי. ';
+  if(level==='מתחיל')return common+'מתחיל: תוכנית גוף מלא בלבד, בדיוק 3 אימונים בשבוע, בלי חלוקה ל-A/B/C. כל אימון הוא גוף מלא. לכל שריר גדול 3-5 סטים באימון, ולא יותר מ-5. ארבעת הימים הנותרים הם מנוחה או אירובי קל ויופיעו כך בטבלת החלוקה השבועית.';
+  if(level==='בינוני')return common+'בינוני: תוכניות A ו-B בלבד, '+days+' אימונים בשבוע (הטווח המותר 3-4), בסדר מחזורי A,B,A'+(days==='4'?',B':'')+'. בלי תוכנית C ובלי גוף מלא. הימים הנותרים הם מנוחה או אירובי קל ויופיעו כך בטבלת החלוקה השבועית.';
+  return common+'מתקדם: תוכניות A, B ו-C בלבד, '+days+' אימונים בשבוע (הטווח המותר 3-6), בסדר מחזורי A,B,C. הימים הנותרים הם מנוחה או אירובי קל ויופיעו כך בטבלת החלוקה השבועית (ב-6 אימונים: יום אחד מנוחה או אירובי קל). '+
+  'נפח סטים מחייב, שני הטווחים יחד: שריר גדול עד 9 סטים באימון יחיד וסך שבועי כולל 12-15 סטים; שריר קטן 4-6 סטים באימון יחיד וסך שבועי כולל 5-8 סטים. '+
+  'חשב את סך הסטים השבועי לכל שריר לפני הכתיבה, בנה את חלוקת A/B/C ואת מספר הסטים בכל אימון כך ששני הטווחים מתקיימים יחד, ואל תחרוג מאף תקרה (לא מעל 9 לשריר גדול באימון, לא מעל 6 לשריר קטן באימון, לא מעל 15 לשריר גדול בשבוע ולא מעל 8 לשריר קטן בשבוע). '+
+  'לדוגמה ב-6 אימונים כל תוכנית מתבצעת פעמיים: שריר גדול כ-6-7 סטים באימון (סך שבועי 12-15) ושריר קטן 4 סטים באימון (סך שבועי 8). '+
+  'הוסף טבלת נפח שבועי קצרה: שריר גדול 12-15 סטים בשבוע, שריר קטן 5-8 סטים בשבוע, והקפד שהתרגילים והסטים בטבלאות A/B/C אכן מסתכמים בתוך הטווחים האלה.';
+}
+var prevFetch=window.fetch;
+window.fetch=function(input,init){
+  try{
+    var url=typeof input==='string'?input:(input&&input.url)||'';
+    if(url.indexOf('/api/gemini')>-1&&init&&init.body){
+      var data=JSON.parse(init.body);
+      if(data.prompt&&data.prompt.indexOf('בנה תוכנית אימון חדר כושר')===0){
+        data.prompt=data.prompt+rules();
+        init=Object.assign({},init,{body:JSON.stringify(data)});
+      }
+    }
+  }catch(err){}
+  return prevFetch.call(this,input,init);
+};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){sync(false);});
+else sync(false);
+var t=null;
+new MutationObserver(function(){clearTimeout(t);t=setTimeout(function(){sync(false);},60);}).observe(document.documentElement,{childList:true,subtree:true});
+})();
