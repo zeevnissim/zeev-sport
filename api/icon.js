@@ -1,7 +1,7 @@
 // PWA icons: serve the red logo as true square PNGs (192x192 / 512x512)
 // from this origin, so Chrome accepts the app as installable.
 export default async function handler(req, res) {
-  const size = req.query.size === '192' ? 192 : 512;
+  const size = ['180','192','512'].includes(req.query.size) ? Number(req.query.size) : 512;
   const src = 'https://images.weserv.nl/?url=zeev-sport.vercel.app/logo-red.jpg'
     + '&w=' + size + '&h=' + size + '&fit=contain&bg=ffffff&output=png';
   try {
