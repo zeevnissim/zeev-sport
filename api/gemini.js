@@ -14,7 +14,7 @@ export default async function handler(req, res) {
   if (systemPrompt) {
     payload.systemInstruction = { parts: [{ text: systemPrompt }] };
   }
-  const models = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-flash-latest'];
+  const models = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-3-flash-preview'];
   let lastStatus = 502;
   let lastData = { error: { message: 'Failed to reach Gemini API' } };
   for (const model of models) {
