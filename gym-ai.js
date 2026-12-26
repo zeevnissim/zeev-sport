@@ -237,3 +237,44 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
+
+
+/* Site fixes: grouped tabs, clean wording, one-page gym plan with stretches */
+(function(){
+'use strict';
+var busy=false;
+function clean(s){if(!s)return s;var o=s;
+o=o.replace(/\/api\/gemini/gi,'השרת').replace(/הפקה מהרשת\s*\(AI\)/gi,'הפקה').replace(/הפקה מהרשת/gi,'הפקה');
+o=o.replace(/בעזרת\s+AI/gi,'').replace(/באמצעות\s+AI/gi,'').replace(/מופעלת על ידי\s*(Google\s*)?(Gemini)?/gi,'מופעלת').replace(/מופעל על ידי\s*(Google\s*)?(Gemini)?/gi,'מופעל');
+o=o.replace(/Google\s+Gemini/gi,'').replace(/Gemini/gi,'').replace(/Google/gi,'').replace(/גוגל/g,'').replace(/ג[׳'׳]?מינאי/g,'').replace(/גמינאי/g,'');
+o=o.replace(/מפתח ה-API/gi,'המפתח').replace(/מפתח API/gi,'מפתח').replace(/\bAPI\b/g,'').replace(/\(AI\)/gi,'').replace(/\bAI\b/gi,'');
+o=o.replace(/[\u0600-\u06FF]+/g,'');
+o=o.replace(/מה-/g,'מה').replace(/על ידי\s+דרך/g,'דרך').replace(/בעזרת\s*([.…,:;!?)]|$)/g,'$1').replace(/\s{2,}/g,' ').replace(/\s+([.,:;!?…])/g,'$1').replace(/\(\s*\)/g,'');
+return o;}
+function isAiTab(n){var e=n.nodeType===1?n:n.parentElement;return e&&e.closest&&e.closest('[data-tab="ai"]');}
+function cleanDom(){if(!document.body)return;var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:function(n){var p=n.parentElement;if(!p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName)||isAiTab(n))return NodeFilter.FILTER_REJECT;return NodeFilter.FILTER_ACCEPT;}});var nodes=[];while(w.nextNode())nodes.push(w.currentNode);nodes.forEach(function(n){var v=clean(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;});
+document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(function(e){if(isAiTab(e))return;['placeholder','title','aria-label'].forEach(function(a){if(e.hasAttribute(a)){var v=clean(e.getAttribute(a));if(v!==e.getAttribute(a))e.setAttribute(a,v);}});});
+var goal=document.querySelector('#gymGoal option[value="muscle"]');if(goal&&goal.textContent!=='בניית מסת שריר (היפרטרופיה)')goal.textContent='בניית מסת שריר (היפרטרופיה)';
+if(document.title)document.title=clean(document.title);}
+function arrange(){var q=function(t){return document.querySelector('[data-tab="'+t+'"]');};var single=q('single'),annual=q('annual'),cross=q('crossfit'),gym=q('gym'),ai=q('ai');if(!single||!annual||!cross||!gym||!ai)return;
+var setT=function(e,v){if(e.textContent!==v)e.textContent=v;};setT(single,'📘 מערך שיעור בודד');setT(annual,'📅 תוכנית שנתית');setT(cross,'🏋️ קרוספיט');setT(gym,'💪 חדר כושר');setT(ai,'🤖 הפקה בעזרת AI');
+if(document.getElementById('pe-tab-group'))return;var box=single.parentElement;if(!box)return;box.style.alignItems='flex-end';
+var group=document.createElement('div');group.id='pe-tab-group';group.className='tab-group';
+var label=document.createElement('div');label.className='tab-group-label';label.textContent='חינוך גופני';
+var row=document.createElement('div');row.className='tab-group-row';row.appendChild(single);row.appendChild(annual);group.appendChild(label);group.appendChild(row);
+box.insertBefore(group,box.firstChild);box.appendChild(cross);box.appendChild(gym);box.appendChild(ai);}
+var stretches='<div id="gym-stretches"><h3>מתיחות גוף כללי</h3><div style="overflow-x:auto"><table class="ai-table"><tr><th>מתיחה</th><th>אזור</th><th>משך</th></tr>'+
+[['מתיחת צוואר לצדדים','צוואר וכתפיים','20 שניות לכל צד'],['מתיחת חזה בפתח דלת','חזה וכתפיים','30 שניות'],['מתיחת גב עליון','גב עליון','30 שניות'],['כפיפה קדימה בעמידה','ירך אחורית וגב','30 שניות'],['מתיחת ארבע ראשי בעמידה','ירך קדמית','30 שניות לכל רגל'],['מתיחת מכרעים','מכופפי ירך','30 שניות לכל צד'],['מתיחת שוקיים לקיר','שוקיים','30 שניות לכל רגל'],['מתיחת ישבן בשכיבה','ישבן','30 שניות לכל צד']].map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>';}).join('')+'</table></div></div>';
+function compact(){var el=document.getElementById('gymResult');if(!el||!el.querySelector('table'))return;
+el.querySelectorAll('p').forEach(function(p){p.remove();});
+Array.prototype.slice.call(el.querySelectorAll('h3,h4')).forEach(function(h){if(/הסבר|טיפים|תזונה|התקדמות|בטיחות|הערות|סיכום|עקרונות/.test(h.textContent)){var n=h.nextElementSibling;h.remove();while(n&&!/^H[34]$/.test(n.tagName)){var x=n;n=n.nextElementSibling;x.remove();}}});
+el.querySelectorAll('li').forEach(function(li){if(li.textContent.trim().length>100)li.remove();});
+if(!/מתיחות/.test(el.textContent)){var d=document.createElement('div');d.innerHTML=stretches;el.appendChild(d.firstChild);}
+el.classList.add('gym-one-page');}
+function run(){if(busy)return;busy=true;try{arrange();cleanDom();compact();arrange();}catch(e){}busy=false;}
+var style=document.createElement('style');style.textContent='.tab-group{display:flex;flex-direction:column;gap:2px}.tab-group-label{font-size:11px;font-weight:800;color:#1e3a8a;text-align:center;line-height:1.2}.tab-group-row{display:flex;gap:4px;flex-wrap:wrap}.gym-one-page{font-size:12px;line-height:1.35}.gym-one-page h3{font-size:15px;margin:10px 0 4px}.gym-one-page table{font-size:11.5px}.gym-one-page th,.gym-one-page td{padding:3px 5px}@media print{@page{size:A4;margin:8mm}.gym-one-page{font-size:10.5px}.gym-one-page table{font-size:10px;page-break-inside:avoid}.gym-one-page h3{margin:6px 0 2px}}';document.head.appendChild(style);
+var origFetch=window.fetch;
+window.fetch=function(input,init){try{var url=typeof input==='string'?input:(input&&input.url)||'';if(url.indexOf('/api/gemini')>-1&&init&&init.body){var data=JSON.parse(init.body);data.systemPrompt=(data.systemPrompt||'')+' ענה בעברית תקינה בלבד, ללא ערבית. אל תזכיר בתשובה AI, Google, Gemini, גוגל או ג׳מינאי.';if(/חדר כושר/.test(data.prompt||'')){data.prompt+='\n\nהוראה גוברת על כל ההוראות הקודמות: התוכנית חייבת להיכנס בעמוד A4 אחד בלבד בהדפסה ובהורדה, כולל חלק המתיחות. הסר את כל ההסברים הארוכים: בלי פסקאות הסבר, בלי טיפים, בלי תזונה, בלי הסברי התקדמות ובטיחות. כתוב רק כותרת קצרה וטבלאות תמציתיות של האימונים (תרגיל, סטים, חזרות, מנוחה). בסוף הוסף חלק בשם "מתיחות גוף כללי" עם טבלה קצרה של 6-8 מתיחות לכל הגוף ומשך כל מתיחה. שמור על תאים קצרים מאוד כדי שהכול ייכנס בעמוד אחד.';}init=Object.assign({},init,{body:JSON.stringify(data)});}}catch(e){}return origFetch.call(this,input,init);};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
+var t=null;new MutationObserver(function(){if(busy)return;clearTimeout(t);t=setTimeout(run,60);}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+})();
