@@ -90,3 +90,6 @@
       var k=activeKind();exportWord(sourceFor(k),NAMES[k].replace(/ /g,'_')+'_זאב_ניסים.doc');}
   },true);
 })();
+
+;(function(){var s=document.createElement('style');s.textContent='@media print{#print-root{position:static!important;overflow:visible!important;height:auto!important;max-height:none!important;inset:auto!important;padding:0!important}html,body{height:auto!important;max-height:none!important;overflow:visible!important}}';document.head.appendChild(s);})();
+
