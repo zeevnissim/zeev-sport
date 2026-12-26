@@ -244,7 +244,7 @@
 'use strict';
 var busy=false;
 function clean(s){if(!s)return s;var o=s;
-o=o.replace(/\(\s*Gemini\s*\+\s*Search\s*\)/gi,'').replace(/Gemini\s*\+\s*Search/gi,'').replace(/\(מופק עם\s*Gemini\)/gi,'').replace(/מופק עם\s*Gemini/gi,'מופק').replace(/וה-AI יבנה/g,'ותיבנה').replace(/ה-AI/g,'').replace(/\/api\/gemini/gi,'השרת').replace(/הפקה מהרשת\s*\(AI\)/gi,'הפקה').replace(/הפקה מהרשת/gi,'הפקה');
+o=o.replace(/\(\s*Gemini\s*\+\s*Google\s*Search\s*\)/gi,'').replace(/Gemini\s*\+\s*Google\s*Search/gi,'').replace(/\+\s*Search/gi,'').replace(/\(\s*Gemini\s*\+\s*Search\s*\)/gi,'').replace(/Gemini\s*\+\s*Search/gi,'').replace(/\(מופק עם\s*Gemini\)/gi,'').replace(/מופק עם\s*Gemini/gi,'מופק').replace(/וה-AI יבנה/g,'ותיבנה').replace(/ה-AI/g,'').replace(/\/api\/gemini/gi,'השרת').replace(/הפקה מהרשת\s*\(AI\)/gi,'הפקה').replace(/הפקה מהרשת/gi,'הפקה');
 o=o.replace(/בעזרת\s+AI/gi,'').replace(/באמצעות\s+AI/gi,'').replace(/מופעלת על ידי\s*(Google\s*)?(Gemini)?/gi,'מופעלת').replace(/מופעל על ידי\s*(Google\s*)?(Gemini)?/gi,'מופעל');
 o=o.replace(/Google\s+Gemini/gi,'').replace(/Gemini/gi,'').replace(/Google/gi,'').replace(/גוגל/g,'').replace(/ג[׳'׳]?מינאי/g,'').replace(/גמינאי/g,'');
 o=o.replace(/מפתח ה-API/gi,'המפתח').replace(/מפתח API/gi,'מפתח').replace(/\bAPI\b/g,'').replace(/\(AI\)/gi,'').replace(/\bAI\b/gi,'');
