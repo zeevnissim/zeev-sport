@@ -21,7 +21,7 @@
     '#print-root .a4-sheet{width:100%!important;max-width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important;box-shadow:none!important;padding:0!important;margin:0!important;break-inside:avoid!important;page-break-inside:avoid!important}',
     '#print-root .print-page{height:197mm!important;overflow:hidden!important;break-inside:avoid!important;page-break-inside:avoid!important;break-after:page!important;page-break-after:always!important;margin:0!important;padding:0!important}',
     '#print-root .print-page:last-child{break-after:auto!important;page-break-after:auto!important}',
-    '#print-root img{max-width:100%!important;height:auto!important}',
+    '#print-root img{max-width:100%!important;height:auto!important}#print-root #annual-output{display:block!important;gap:0!important}',
     '}'
   ].join('\n');
   document.head.appendChild(style);
