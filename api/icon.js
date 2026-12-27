@@ -2,7 +2,7 @@
 // from this origin, so Chrome accepts the app as installable.
 export default async function handler(req, res) {
   const size = ['180','192','512'].includes(req.query.size) ? Number(req.query.size) : 512;
-  const src = 'https://images.weserv.nl/?url=zeev-sport.vercel.app/logo-red.jpg'
+  const src = 'https://images.weserv.nl/?url=zeev-sport2.zeev182.workers.dev/zeev-nissim-physical-education.webp'
     + '&w=' + size + '&h=' + size + '&fit=contain&bg=ffffff&output=png';
   try {
     const r = await fetch(src);
