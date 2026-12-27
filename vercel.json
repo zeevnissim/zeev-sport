@@ -3,6 +3,11 @@
     { "source": "/icon-180.png", "destination": "/api/icon?size=180" },
     { "source": "/icon-192.png", "destination": "/api/icon?size=192" },
     { "source": "/icon-512.png", "destination": "/api/icon?size=512" },
-    { "source": "/icon-maskable-512.png", "destination": "/api/icon?size=512" }
+    { "source": "/icon-maskable-512.png", "destination": "/api/icon?size=512" },
+    { "source": "/icon-180-v2.png", "destination": "/api/icon?size=180" },
+    { "source": "/icon-192-v2.png", "destination": "/api/icon?size=192" },
+    { "source": "/icon-512-v2.png", "destination": "/api/icon?size=512" },
+    { "source": "/icon-maskable-512-v2.png", "destination": "/api/icon?size=512" },
+    { "source": "/favicon-v2.png", "destination": "/api/icon?size=64" }
   ]
 }
