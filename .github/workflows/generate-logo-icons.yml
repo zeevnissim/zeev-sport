@@ -1,0 +1,45 @@
+name: Generate logo icons
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Generate PNG icons from the PHYSICAL EDUCATION logo
+        run: |
+          npm init -y >/dev/null
+          npm install --no-save sharp
+          node <<'NODE'
+          const sharp = require('sharp');
+          const src = 'zeev-nissim-physical-education.webp';
+          const bg = { r: 255, g: 255, b: 255, alpha: 1 };
+          async function make(size, out, pad) {
+            const inner = size - pad * 2;
+            await sharp(src)
+              .resize(inner, inner, { fit: 'contain', background: bg })
+              .extend({ top: pad, bottom: pad, left: pad, right: pad, background: bg })
+              .flatten({ background: bg })
+              .png()
+              .toFile(out);
+            console.log(out, size);
+          }
+          (async () => {
+            await make(180, 'icon-180-v2.png', 0);
+            await make(192, 'icon-192-v2.png', 0);
+            await make(512, 'icon-512-v2.png', 0);
+            await make(512, 'icon-maskable-512-v2.png', 51);
+            await make(64, 'favicon-v2.png', 0);
+          })();
+          NODE
+      - name: Commit generated icons
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add icon-180-v2.png icon-192-v2.png icon-512-v2.png icon-maskable-512-v2.png favicon-v2.png
+          if git diff --cached --quiet; then echo "No icon changes"; else git commit -m "Generate v2 app icons from PHYSICAL EDUCATION logo" && git push; fi
