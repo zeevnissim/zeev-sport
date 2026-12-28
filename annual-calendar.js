@@ -79,12 +79,12 @@ var html='<section class="ac-page" style="padding:10px">'
 +'<h3>לוח שיבוץ המערכים</h3>'
 +'<table border="1" style="width:100%;border-collapse:collapse;border:2px solid #000"><tr><th style="border:2px solid #000;padding:5px">#</th><th style="border:2px solid #000;padding:5px">תאריך</th><th style="border:2px solid #000;padding:5px">יום</th><th style="border:2px solid #000;padding:5px">נושא</th><th style="border:2px solid #000;padding:5px">תת-נושא</th></tr>'+sched+'</table></section>'+pages;
 var out=document.getElementById('annual-export')||document.getElementById('annual-output')||document.querySelector('#annual .output');
-if(out){out.innerHTML=html;out.style.display='block';}
+if(!out){out=document.createElement('div');out.id='annual-export';var bx=document.getElementById('ac-box');if(bx&&bx.parentNode)bx.parentNode.insertBefore(out,bx.nextSibling);}out.innerHTML=html;out.style.display='block';
 msg.textContent='הופקו '+lessons.length+' מערכים בנושאים: '+sel.join(', ')+' (דילוג חופשות משרד החינוך). גללו למטה לצפייה, או הורידו PDF/Word מהכפתורים למעלה.';
 if(out)out.scrollIntoView({behavior:'smooth'});
 }
 function inject(){
-var sec=document.getElementById('annual');if(!sec||document.getElementById('ac-box'))return false;
+if(document.getElementById('ac-box'))return true;var sec=document.getElementById('annual');var anchor=null;if(!sec){var hs=document.querySelectorAll('h3');for(var hi=0;hi<hs.length;hi++){if(hs[hi].textContent.indexOf('הפקת תוכנית הוראה שנתית')>-1){anchor=hs[hi];sec=anchor.parentNode;break;}}}if(!sec)return false;
 var box=document.createElement('div');box.id='ac-box';
 box.style.cssText='border:2px solid #b91c1c;border-radius:12px;padding:14px;margin:14px 0;background:#fff7f7';
 var now=new Date();var y0=now.getMonth()>=8?now.getFullYear():now.getFullYear()-1;
@@ -101,7 +101,7 @@ box.innerHTML='<h3 style="margin:0 0 8px">📅 תוכנית שנתית לפי ל
 +'<div style="margin-top:10px"><b>בחירת נושאים לתוכנית השנתית (אפשר כמה) — התוכנית תורכב מהנושאים שנבחרו בלבד.</b><br>'+topicBoxes+'</div>'
 +'<button id="ac-gen" style="margin-top:10px;background:#b91c1c;color:#fff;border:0;border-radius:8px;padding:10px 18px;font-size:16px;cursor:pointer">הפק תוכנית שנתית + מערכים (עד 60)</button>'
 +'<div id="ac-msg" style="margin-top:8px;font-weight:bold"></div>';
-sec.insertBefore(box,sec.firstChild);
+sec.insertBefore(box,anchor||sec.firstChild);
 document.getElementById('ac-gen').addEventListener('click',generate);
 return true;}
 var tries=0;var iv=setInterval(function(){tries++;if(inject()||tries>40)clearInterval(iv);},300);
