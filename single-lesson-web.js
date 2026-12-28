@@ -8,8 +8,8 @@
   function ctx() {
     var sel = byId('single-topic');
     var topic = sel && sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].textContent.trim() : val('single-topic');
-    var students = parseInt(val('lp-count') || '25', 10) || 25;
-    return { topic: topic, grade: val('lp-grade') || "ו'-ח'", students: students, groups: Math.max(2, Math.ceil(students / 5)), location: val('lp-location') || 'אולם ספורט / מגרש', equip: val('single-equip-input') || val('lp-equipment') || 'ציוד מותאם לנושא', start: parseInt(val('single-lesson-num') || '1', 10) || 1 };
+    var students = parseInt(val('single-students') || val('lp-count') || '25', 10) || 25;
+    return { topic: topic, grade: val('single-grade') || val('lp-grade') || "ו'-ח'", students: students, groups: Math.max(2, Math.ceil(students / 5)), location: val('single-location') || val('lp-location') || 'אולם ספורט / מגרש', equip: val('single-equip-input') || val('lp-equipment') || 'ציוד מותאם לנושא', start: parseInt(val('single-lesson-num') || '1', 10) || 1 };
   }
   function init() {
     var bankBtn = byId('btn-generate-lesson');
@@ -37,10 +37,10 @@
       for (var i = 1; i <= 8; i++) opts += '<option value="' + i + '">' + (i === 1 ? 'שיעור אחד' : i + ' שיעורים') + '</option>';
       wrap.innerHTML = '<label class="block text-xs font-bold text-blue-900 mb-1">מספר שיעורים ביחידה</label><select id="single-unit-count" class="w-full border-2 border-blue-300 rounded-lg p-2 text-sm bg-blue-50 font-bold">' + opts + '</select>';
       equip.parentElement.insertAdjacentElement('beforebegin', wrap);
-      byId('single-unit-count').addEventListener('change', function () { var h = byId('unit-output'); if (h && count() === 1) h.innerHTML = ''; });
+      var oldNum = byId('single-lesson-num'); if (oldNum && oldNum.parentElement) oldNum.parentElement.remove(); var oldSheet = byId('single-export-area'); if (oldSheet) oldSheet.style.display = 'none'; var fields = document.createElement('div'); fields.style.cssText = 'grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:12px;'; fields.innerHTML = '<label style="flex:1 1 160px;font-size:12px;font-weight:700;color:#1e3a8a">כיתה<input id="single-grade" class="w-full border-2 border-blue-300 rounded-lg p-2 text-sm bg-blue-50 font-bold" value="' + esc(val('lp-grade') || "ו'-ח'") + '"></label><label style="flex:1 1 160px;font-size:12px;font-weight:700;color:#1e3a8a">מספר הלומדים<input id="single-students" type="number" min="1" class="w-full border-2 border-blue-300 rounded-lg p-2 text-sm bg-blue-50 font-bold" value="' + esc(val('lp-count') || '25') + '"></label><label style="flex:2 1 220px;font-size:12px;font-weight:700;color:#1e3a8a">מיקום<input id="single-location" class="w-full border-2 border-blue-300 rounded-lg p-2 text-sm bg-blue-50 font-bold" value="' + esc(val('lp-location') || 'אולם ספורט / מגרש') + '"></label>'; if (row && row.parentElement) row.parentElement.insertBefore(fields, row); if (resetBtn) resetBtn.addEventListener('click', function () { var h = byId('unit-output'); if (h) h.innerHTML = ''; status.textContent = ''; });
     }
     bankBtn.addEventListener('click', function () {
-      var n = count(); if (n <= 1) return;
+      var n = count();
       setTimeout(function () {
         var c = ctx();
         renderPlans(bankPlans(c, n), c);
@@ -49,8 +49,8 @@
       }, 950);
     });
     webBtn.addEventListener('click', function () {
-      if (count() > 1) webPlans(count(), webBtn, status);
-      else generateFromWeb(webBtn, status);
+      webPlans(count(), webBtn, status);
+      
     });
   }
   function bankLesson(c, num) {
