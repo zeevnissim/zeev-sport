@@ -308,3 +308,123 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initUnit);
   else initUnit();
 })();
+
+
+// בחירה מרובה בלבד: כל מערך בפני עצמו כמו מערך בודד רגיל, בלי כותרות נוספות.
+function bankLesson(c, i, n, start) {
+  var num = start + i;
+  var org = 'חלוקה ל-' + c.groups + ' קבוצות מאוזנות (כ-' + c.students + ' לומדים), מרחב תחום ובטוח ב' + c.location + ', ציוד מאורגן מראש: ' + c.equip + '.';
+  return {
+    subject: c.topic + ' – שיעור ' + num,
+    teachGoals: 'הקניית מיומנויות ' + c.topic + ' לכיתה ' + c.grade + ' תוך שמירה על בטיחות והגינות.',
+    opGoals: 'הלומד יבצע את משימות השיעור בטכניקה נכונה, ישתף פעולה בקבוצה וישמור על כללי הבטיחות.',
+    cogGoals: 'הבנת נקודות המפתח בנושא, קבלת החלטות במשחק ומתן משוב בונה לעמית.',
+    softSkills: 'שיתוף פעולה, תקשורת חיובית, אחריות לבטיחות, פרגון והתמדה.',
+    equip: c.equip,
+    parts: [
+      { part: 'פתיחה', min: 3, exec: 'התכנסות, הצגת נושא השיעור (' + c.topic + ' – שיעור ' + num + '), בדיקת לבוש, ציוד וכללי בטיחות.', task: 'מיקוד קשב ותיאום ציפיות.', know: 'מה חשוב לבדוק בשימוש בטוח בציוד?', org: 'חצי מעגל מול המורה, ציוד בצד.' },
+      { part: 'מכין', min: 7, exec: 'חימום כללי וייעודי לנושא ' + c.topic + ' בקצב עולה, הנעת מפרקים ותרגילי זריזות עם ' + c.equip + '.', task: 'העלאת דופק והכנת הגוף למאמץ.', know: 'למה חשוב לחמם לפני פעילות עצימה?', org: org },
+      { part: 'עיקרי', min: 20, exec: 'לימוד ותרגול ' + c.topic + ': הדגמה, תרגול אישי ובזוגות, תיקון טכניקה ויישום במשחקון מותאם לכיתה ' + c.grade + '.', task: 'ביצוע המיומנות בטכניקה נכונה ובבטיחות.', know: 'איזו החלטה עוזרת להצליח יותר במשימה?', org: org },
+      { part: 'מסיים', min: 8, exec: 'יישום מסכם קצר של תוכן השיעור, הליכת הרגעה ומתיחות סטטיות לכל קבוצות השרירים.', task: 'עיגון הלמידה והורדת דופק.', know: 'מה עזר לקבוצה שלכם להצליח היום?', org: 'עבודה מרווחת ורגועה, איסוף ציוד מסודר.' },
+      { part: 'סיכום השיעור', min: 5, exec: 'רפלקציה קצרה על השיעור, ציון דוגמה להגינות ספורטיבית ואיסוף מסודר של הציוד.', task: 'עיגון הידע והתארגנות לסיום.', know: 'מה תרצו לשפר בפעם הבאה?', org: 'ישיבה בחצי מעגל.' }
+    ],
+    assess: 'צפייה ביישום תוכן השיעור במשחקון תוך שמירה על כללי הבטיחות וההגינות.',
+    next: ''
+  };
+}
+function sheetHtml(lesson, c, i, n) {
+  var rows = (lesson.parts || []).map(function (p) {
+    return '<tr>' +
+      '<td style="border:1.5px solid #334155;padding:6px;text-align:center;font-weight:800;background:#f1f5f9;width:11%">' + esc(p.part) + '<br>' + esc(p.min) + " דק'</td>" +
+      '<td style="border:1.5px solid #334155;padding:6px;width:30%">' + esc(p.exec) + '</td>' +
+      '<td style="border:1.5px solid #334155;padding:6px;width:19%">' + esc(p.task) + '</td>' +
+      '<td style="border:1.5px solid #334155;padding:6px;width:20%">' + esc(p.know) + '</td>' +
+      '<td style="border:1.5px solid #334155;padding:6px;width:20%">' + esc(p.org) + '</td></tr>';
+  }).join('');
+  return '<article class="unit-sheet" style="page:unit-landscape;box-sizing:border-box;height:194mm;overflow:hidden;background:#fff;border:1.5px solid #94a3b8;border-radius:10px;padding:16px;margin:0 0 22px;page-break-after:always;break-after:page">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2.5px solid #0f172a;padding-bottom:8px;margin-bottom:10px">' +
+    '<div><h3 style="margin:0;font-size:19px;font-weight:800">מערך שיעור – להוראת חינוך גופני</h3>' +
+    '<div style="font-size:12px;color:#475569">עורך: זאב ניסים • סה"כ זמן שיעור: 43 דק\' • כיתה: ' + esc(c.grade) + ' • לומדים: ' + esc(c.students) + ' • מיקום: ' + esc(c.location) + '</div></div>' +
+    '<div style="text-align:center"><div style="font-weight:800;letter-spacing:2px">ZEEV NISSIM</div><div style="font-size:9px;color:#64748b">physical education</div></div></div>' +
+    '<div style="font-size:13px;line-height:1.5;display:grid;gap:5px;margin-bottom:10px">' +
+    '<div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:6px 9px"><strong>נושא השיעור:</strong> ' + esc(lesson.subject) + '</div>' +
+    '<div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:6px 9px"><strong>מטרת ההוראה:</strong> ' + esc(lesson.teachGoals) + '</div>' +
+    '<div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:6px 9px"><strong>מטרה אופרטיבית:</strong> ' + esc(lesson.opGoals) + '</div>' +
+    '<div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:6px 9px"><strong>מיומנויות קוגניטיביות:</strong> ' + esc(lesson.cogGoals) + ' &nbsp; <strong>בינאישיות:</strong> ' + esc(lesson.softSkills) + '</div>' +
+    '<div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:6px 9px"><strong>ציוד ועזרים:</strong> ' + esc(lesson.equip || c.equip) + '</div></div>' +
+    '<table style="width:100%;border-collapse:collapse;font-size:12.5px;line-height:1.4"><thead><tr>' +
+    ['חלק / זמן', 'פירוט ברמת הביצוע', 'מטרת המשימה / אפיונים', 'ידע והבנה / שאלות מנחות', 'ארגון הלמידה / בטיחות'].map(function (h) {
+      return '<th style="border:1.5px solid #334155;padding:6px;background:#e2e8f0;text-align:center">' + h + '</th>';
+    }).join('') + '</tr></thead><tbody>' + rows + '</tbody></table>' +
+    '<div style="margin-top:10px;font-size:13px;border:1.5px solid #334155;border-radius:6px;padding:8px 10px"><strong>הישג מצופה – הערכה וקריטריונים:</strong> ' + esc(lesson.assess) + (lesson.next ? '<br><strong>המלצות לשיעור הבא:</strong> ' + esc(lesson.next) : '') + '</div>' +
+    '</article>';
+}
+function renderUnit(lessons, c, sourceLabel, sources) {
+  var host = byId('unit-output');
+  if (!host) {
+    host = document.createElement('section');
+    host.id = 'unit-output';
+    var anchor = byId('single-export-area');
+    if (anchor) anchor.insertAdjacentElement('afterend', host);
+  }
+  if (!byId('unit-print-style')) {
+    var style = document.createElement('style');
+    style.id = 'unit-print-style';
+    style.textContent = '@page unit-landscape { size: A4 landscape; margin: 7mm; } @media print { .unit-sheet { page: unit-landscape; } }';
+    document.head.appendChild(style);
+  }
+  host.style.cssText = 'margin-top:26px;';
+  host.innerHTML =
+    '<div class="no-print" style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:18px">' +
+    '<button type="button" id="btn-unit-pdf" style="flex:1 1 240px;min-height:60px;padding:14px 20px;font-size:19px;font-weight:800;border-radius:14px;border:none;background:#1e3a8a;color:#fff;cursor:pointer">🖨️ הורד PDF – A4 לרוחב</button>' +
+    '<button type="button" id="btn-unit-print" style="flex:1 1 200px;min-height:60px;padding:14px 20px;font-size:19px;font-weight:800;border-radius:14px;border:2px solid #1e3a8a;background:#fff;color:#1e3a8a;cursor:pointer">הדפס</button></div>' +
+    '<div id="unit-sheets">' + lessons.map(function (l, i) { return sheetHtml(l, c, i, lessons.length); }).join('') + '</div>';
+  var pdfBtn = byId('btn-unit-pdf');
+  if (pdfBtn) pdfBtn.addEventListener('click', function () { downloadUnit(c); });
+  var printBtn = byId('btn-unit-print');
+  if (printBtn) printBtn.addEventListener('click', function () { window.print(); });
+  host.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+async function webUnit(n) {
+  var c = ctx();
+  var btn = byId('btn-generate-web');
+  var status = byId('single-web-status');
+  if (btn) btn.disabled = true;
+  if (status) { status.style.color = '#155e75'; status.textContent = '🌐 מפיק ' + n + ' מערכי שיעור מהרשת על הנושא "' + c.topic + '" לכיתה ' + c.grade + '…'; }
+  var prompt = [
+    'אתה מומחה להוראת חינוך גופני בישראל. הפק ' + n + ' מערכי שיעור בעברית, כל מערך בפני עצמו כמו מערך שיעור בודד רגיל, מבוססים על מקורות חיצוניים מהרשת בתחום החינוך הגופני. אל תמציא קישורים; ב-sources ציין שמות מקורות או גופים מקצועיים.',
+    'נושא: ' + c.topic + '. כיתה: ' + c.grade + '. מספר לומדים: ' + c.students + '. מיקום: ' + c.location + '. ציוד: ' + c.equip + '. כל מערך ממוספר שיעור 1 עד ' + n + ' בנושא.',
+    'כל שיעור 43 דקות: פתיחה 3, מכין 7, עיקרי 20, מסיים 8, סיכום 5, מותאם לעמוד A4 לרוחב עם טבלה בקווים ברורים. כתוב תמציתי כדי שכל המערכים ייכנסו בתשובה אחת.',
+    'החזר JSON בלבד בלי גדרות קוד: {"sources":[""],"lessons":[{"subject":"","teachGoals":"","opGoals":"","cogGoals":"","softSkills":"","equip":"","parts":[{"part":"פתיחה","min":3,"exec":"","task":"","know":"","org":""},{"part":"מכין","min":7,"exec":"","task":"","know":"","org":""},{"part":"עיקרי","min":20,"exec":"","task":"","know":"","org":""},{"part":"מסיים","min":8,"exec":"","task":"","know":"","org":""},{"part":"סיכום השיעור","min":5,"exec":"","task":"","know":"","org":""}],"assess":"","next":""}]}'
+  ].join('\n');
+  try {
+    var res = await fetch('/api/gemini', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: prompt }) });
+    var data = await res.json().catch(function () { return {}; });
+    var cand = data && data.candidates && data.candidates[0];
+    var raw = data && data.text ? data.text : cand && cand.content && cand.content.parts ? cand.content.parts.map(function (p) { return p.text || ''; }).join('') : '';
+    if (!res.ok || !raw) throw new Error((data && data.error) || ('שגיאת שרת ' + res.status));
+    var clean = String(raw).replace(/```json|```/g, '').trim();
+    var parsed = JSON.parse(clean.slice(clean.indexOf('{'), clean.lastIndexOf('}') + 1));
+    var lessons = Array.isArray(parsed.lessons) ? parsed.lessons.filter(function (l) { return l && Array.isArray(l.parts) && l.parts.length; }) : [];
+    if (!lessons.length) throw new Error('התשובה לא כללה מערכי שיעור תקינים');
+    var filled = 0;
+    if (lessons.length < n) { var bank = bankUnit(c, n); while (lessons.length < n) { lessons.push(bank[lessons.length]); filled++; } }
+    lessons = lessons.slice(0, n);
+    renderUnit(lessons, c, 'מהרשת', []);
+    if (status) { status.style.color = '#15803d'; status.textContent = '✅ הופקו ' + n + ' מערכי שיעור מהרשת על הנושא "' + c.topic + '" לכיתה ' + c.grade + '.' + (filled ? ' (' + filled + ' הושלמו מהמאגר)' : ''); }
+  } catch (err) {
+    if (status) { status.style.color = '#b91c1c'; status.textContent = '⚠️ ההפקה מהרשת נכשלה: ' + (err && err.message ? err.message : err) + ' — נסו שוב או הפיקו מהמאגר.'; }
+  } finally { if (btn) btn.disabled = false; }
+}
+document.addEventListener('DOMContentLoaded', function () {
+  var bankBtn = byId('btn-generate-lesson');
+  if (!bankBtn) return;
+  bankBtn.addEventListener('click', function () {
+    var n = count();
+    if (n <= 1) return;
+    setTimeout(function () {
+      var status = byId('single-web-status');
+      if (status) { status.style.color = '#15803d'; status.textContent = '✅ הופקו ' + n + ' מערכי שיעור מהמאגר.'; }
+    }, 1250);
+  });
+});
