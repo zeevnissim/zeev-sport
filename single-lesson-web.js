@@ -3,6 +3,9 @@
   function byId(id) { return document.getElementById(id); }
   function valueOf(id) { var el = byId(id); return el ? String(el.value || '').trim() : ''; }
   function setValue(id, val) { var el = byId(id); if (el && val) el.value = val; }
+  function esc(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
 
   function init() {
     var bankBtn = byId('btn-generate-lesson');
@@ -30,9 +33,9 @@
       : valueOf('single-topic');
     var lessonNum = valueOf('single-lesson-num') || '1';
     var grade = valueOf('lp-grade') || "ו'-ח'";
-    var students = valueOf('lp-students') || '25';
+    var students = valueOf('lp-count') || '25';
     var location = valueOf('lp-location') || 'אולם ספורט / מגרש';
-    var equipment = valueOf('single-equipment');
+    var equipment = valueOf('single-equip-input');
     btn.disabled = true;
     status.style.color = '#155e75';
     status.textContent = '🌐 מפיק מערך מהרשת על הנושא "' + topic + '" לכיתה ' + grade + '…';
@@ -42,7 +45,7 @@
       'המערך באותו מבנה קבוע: פתיחה 3 דקות, מכין 7, עיקרי 20, מסיים 8, סיכום 5 (סה"כ 43 דקות), מותאם לעמוד A4 לרוחב עם טבלה בקווים ברורים.',
       'אל תמציא קישורים. בשדה sources ציין שמות של מקורות או גופים מקצועיים חיצוניים רלוונטיים שעליהם התבססת, וכתובת אינטרנט רק אם אתה בטוח שהיא נכונה.',
       'החזר JSON בלבד, בלי טקסט נוסף ובלי גדרות קוד, במבנה הבא:',
-      '{"subject":"","goal":"","operative":"","cognitive":"","interpersonal":"","equipment":"","opening":{"detail":"","purpose":"","knowledge":"","organization":""},"warmup":{"detail":"","purpose":"","knowledge":"","organization":""},"main":{"detail":"","purpose":"","knowledge":"","organization":""},"closing":{"detail":"","purpose":"","knowledge":"","organization":""},"summary":{"detail":"","purpose":"","knowledge":"","organization":""},"assessment":"","next":"","sources":[""]}'
+      '{"subject":"","teachGoals":"","opGoals":"","cogGoals":"","softSkills":"","equip":"","parts":[{"part":"פתיחה","min":3,"exec":"","task":"","know":"","org":""},{"part":"מכין","min":7,"exec":"","task":"","know":"","org":""},{"part":"עיקרי","min":20,"exec":"","task":"","know":"","org":""},{"part":"מסיים","min":8,"exec":"","task":"","know":"","org":""},{"part":"סיכום השיעור","min":5,"exec":"","task":"","know":"","org":""}],"assess":"","next":"","sources":[""]}'
     ].join('\n');
     try {
       var res = await fetch('/api/gemini', {
@@ -51,32 +54,50 @@
         body: JSON.stringify({ prompt: prompt })
       });
       var data = await res.json().catch(function () { return {}; });
-      if (!res.ok || !data.text) throw new Error(data.error || ('שגיאת שרת ' + res.status));
-      var clean = String(data.text).replace(/```json|```/g, '').trim();
+      var candidate = data && data.candidates && data.candidates[0];
+      var raw = data && data.text ? data.text
+        : candidate && candidate.content && candidate.content.parts
+          ? candidate.content.parts.map(function (p) { return p.text || ''; }).join('')
+          : '';
+      if (!res.ok || !raw) throw new Error((data && data.error) || ('שגיאת שרת ' + res.status));
+      var clean = String(raw).replace(/```json|```/g, '').trim();
       var start = clean.indexOf('{');
       var end = clean.lastIndexOf('}');
       if (start < 0 || end <= start) throw new Error('התשובה לא הייתה במבנה מערך תקין');
       var plan = JSON.parse(clean.slice(start, end + 1));
+      if (!Array.isArray(plan.parts) || !plan.parts.length) throw new Error('התשובה לא כללה טבלת מערך');
       setValue('lp-subject', plan.subject || (topic + ' – שיעור ' + lessonNum));
-      setValue('lp-goal', plan.goal);
-      setValue('lp-operative', plan.operative);
-      setValue('lp-cognitive', plan.cognitive);
-      setValue('lp-interpersonal', plan.interpersonal);
-      setValue('lp-equipment', plan.equipment);
-      ['opening', 'warmup', 'main', 'closing', 'summary'].forEach(function (row) {
-        var r = plan[row] || {};
-        setValue('lp-' + row + '-detail', r.detail);
-        setValue('lp-' + row + '-purpose', r.purpose);
-        setValue('lp-' + row + '-knowledge', r.knowledge);
-        setValue('lp-' + row + '-organization', r.organization);
-      });
-      setValue('lp-assessment', plan.assessment);
+      setValue('lp-goal-teach', plan.teachGoals);
+      setValue('lp-goal-op', plan.opGoals);
+      setValue('lp-goal-cog', plan.cogGoals);
+      setValue('lp-soft-skills', plan.softSkills);
+      setValue('lp-equipment', plan.equip);
+      var tbody = byId('lp-tbody');
+      if (tbody) {
+        tbody.innerHTML = plan.parts.map(function (p) {
+          return '<tr>' +
+            '<td class="text-center font-bold bg-slate-50">' + esc(p.part) + '<br><span class="text-blue-900">' + esc(p.min) + " דק'</span></td>" +
+            '<td><textarea rows="2" oninput="autoResize(this)">' + esc(p.exec) + '</textarea></td>' +
+            '<td><textarea rows="2" oninput="autoResize(this)">' + esc(p.task) + '</textarea></td>' +
+            '<td><textarea rows="2" oninput="autoResize(this)">' + esc(p.know) + '</textarea></td>' +
+            '<td><textarea rows="2" oninput="autoResize(this)">' + esc(p.org) + '</textarea></td>' +
+            '</tr>';
+        }).join('');
+      }
+      setValue('lp-assessment', plan.assess);
       setValue('lp-next', plan.next);
+      if (typeof window.autoResize === 'function') {
+        document.querySelectorAll('#single-export-area textarea').forEach(window.autoResize);
+      }
       var sources = Array.isArray(plan.sources) ? plan.sources.filter(Boolean) : [];
+      var attrs = candidate && candidate.groundingMetadata && candidate.groundingMetadata.groundingAttributions;
+      if (Array.isArray(attrs)) {
+        attrs.forEach(function (a) { if (a && a.web && a.web.title) sources.push(a.web.title); });
+      }
       status.style.color = '#15803d';
       status.textContent = '✅ המערך הופק מהרשת בהצלחה על הנושא "' + topic + '" לכיתה ' + grade + '.' +
         (sources.length ? ' מקורות חיצוניים: ' + sources.join(' • ') : '');
-      var sheet = byId('lesson-sheet');
+      var sheet = byId('single-export-area');
       if (sheet) sheet.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (err) {
       status.style.color = '#b91c1c';
