@@ -97,8 +97,8 @@
       status.style.color = '#15803d';
       status.textContent = '✅ המערך הופק מהרשת בהצלחה על הנושא "' + topic + '" לכיתה ' + grade + '.' +
         (sources.length ? ' מקורות חיצוניים: ' + sources.join(' • ') : '');
-      var sheet = byId('single-export-area');
-      if (sheet) sheet.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      [1000, 3000, 6000].forEach(function (ms) {         setTimeout(function () {           setValue('lp-subject', plan.subject || (topic + ' – שיעור ' + lessonNum));           setValue('lp-goal-teach', plan.teachGoals);           setValue('lp-goal-op', plan.opGoals);           setValue('lp-goal-cog', plan.cogGoals);           setValue('lp-soft-skills', plan.softSkills);           setValue('lp-equipment', plan.equip);         }, ms);       });       var sheet = byId('single-export-area');
+      var sheet = byId('single-export-area'); if (sheet) sheet.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (err) {
       status.style.color = '#b91c1c';
       status.textContent = '⚠️ ההפקה מהרשת נכשלה: ' + (err && err.message ? err.message : err) + ' — המערך הקיים לא שונה, נסו שוב.';
