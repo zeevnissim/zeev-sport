@@ -23,7 +23,7 @@
     status.style.cssText = 'order:4;flex-basis:100%;font-size:16px;font-weight:700;color:#155e75;min-height:20px;';
     bankBtn.insertAdjacentElement('afterend', webBtn);
     webBtn.insertAdjacentElement('afterend', status);
-    webBtn.addEventListener('click', function () { generateFromWeb(webBtn, status); }); bankBtn.addEventListener('click', function () { setTimeout(function () { var n = byId('lp-next'); if (n && !n.value.trim()) { n.value = 'להמשיך לתרגל את תוכן השיעור ולהעלות את רמת הביצוע בהדרגה בשיעור הבא.'; if (typeof window.autoResize === 'function') window.autoResize(n); } }, 800); });
+    webBtn.addEventListener('click', function () { generateFromWeb(webBtn, status); }); bankBtn.addEventListener('click', function () { setTimeout(function () { var sel = byId('single-topic'); var topic = sel && sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].textContent.trim() : ''; var num = valueOf('single-lesson-num') || '1'; var subj = byId('lp-subject'); if (subj && topic) subj.value = topic + ' – שיעור ' + num; var assess = byId('lp-assessment'); if (assess) assess.value = 'צפייה ביישום תוכן השיעור (' + topic + ') במשחקון תוך שמירה על כללי הבטיחות וההגינות.'; var n = byId('lp-next'); if (n && !n.value.trim()) { n.value = 'להמשיך לתרגל את תוכן השיעור ולהעלות את רמת הביצוע בהדרגה בשיעור הבא.'; if (typeof window.autoResize === 'function') window.autoResize(n); } }, 800); });
   }
 
   async function generateFromWeb(btn, status) {
