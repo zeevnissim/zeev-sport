@@ -16,11 +16,11 @@
     webBtn.id = 'btn-generate-web';
     webBtn.className = bankBtn.className;
     webBtn.textContent = '🌐 הפק מהרשת';
-    webBtn.style.background = 'linear-gradient(135deg,#0e7490,#155e75)';
+    var big = 'flex:1 1 220px;min-height:68px;padding:18px 24px;font-size:23px;font-weight:800;line-height:1.2;border-radius:16px;border:3px solid rgba(255,255,255,.65);box-shadow:0 6px 16px rgba(15,23,42,.28);cursor:pointer;white-space:nowrap;'; bankBtn.style.cssText += big; webBtn.style.cssText += big + 'background:linear-gradient(135deg,#0e7490,#155e75);'; var row = bankBtn.parentElement; if (row) row.style.cssText += 'grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:14px;align-items:stretch;margin-top:6px;'; var resetBtn = byId('btn-reset-lesson'); if (resetBtn) resetBtn.style.cssText += 'order:3;flex:0 1 130px;min-height:68px;padding:14px 18px;font-size:18px;font-weight:700;border-radius:16px;';
     var status = document.createElement('div');
     status.id = 'single-web-status';
     status.setAttribute('role', 'status');
-    status.style.cssText = 'flex-basis:100%;font-size:14px;font-weight:700;color:#155e75;min-height:20px;';
+    status.style.cssText = 'order:4;flex-basis:100%;font-size:16px;font-weight:700;color:#155e75;min-height:20px;';
     bankBtn.insertAdjacentElement('afterend', webBtn);
     webBtn.insertAdjacentElement('afterend', status);
     webBtn.addEventListener('click', function () { generateFromWeb(webBtn, status); });
