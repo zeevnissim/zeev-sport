@@ -1,102 +1,109 @@
-/* Zeev Sport - annual plan scheduled by school calendar, MoE vacations skipped. */
+/* Zeev Sport - annual plan by school calendar, MoE vacations skipped, multi-topic selection. */
 (function(){
 if(window._zeevAnnualCal)return;window._zeevAnnualCal=true;
 var DAYN=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
 var CLASSES=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ז׳','ח׳','ט׳','י׳','י״א','י״ב'];
-var TOPIC={8:'אתלטיקה',9:'אתלטיקה וכושר גופני',10:'משחקי כדור',11:'משחקי כדור',0:'התעמלות וקרקע',1:'התעמלות, יציבה ומשחקים',2:'משחקי כדור ומשחקים',3:'כושר גופני ונופש פעיל',4:'אתלטיקה ומשחקי כדור',5:'נופש פעיל, כושר גופני וסיכום שנה'};
+var TOPICS=['כושר גופני','התעמלות קרקע/מכשירים','אתלטיקה','משחקי כדור','משחקים','פעילות בשעות הפנאי','יציבה','קואורדינציה','כדורגל','כדורסל','כדורעף','כדוריד'];
+var DEFAULT_TOPICS=['התעמלות קרקע/מכשירים','אתלטיקה','משחקי כדור','משחקים'];
 var SUBS={
-'אתלטיקה':['סגנון ריצה נכון','זינוק וריצת מהירות','ריצת שליחים','ריצת סבולת וקצב','קפיצה לרוחק','מעבר משוכות נמוכות','זריקה למטרה','קרב־רב ומדידת הישגים'],
-'אתלטיקה וכושר גופני':['ריצת סבולת מדורגת','כוח משקל גוף','זריזות ושינוי כיוון','קפיצות וניתורים','שיווי משקל ויציבה','תחנות כושר','מדידת כושר אישית','משחקי כושר קבוצתיים'],
-'משחקי כדור':['שליטה וכדרור','מסירה ותפיסה','הובלת כדור','בעיטה / קליעה למטרה','תנועה ללא כדור','הגנה ושמירה','משחקון קבוצתי','טורניר ושיפוט עצמי'],
-'התעמלות וקרקע':['גלגול לפנים','גלגול לאחור','עמידות מוצא ושיווי משקל','קפיצות וניתורים','רצף תנועתי','גמישות ומתיחות','עבודה בזוגות','הצגת רצף מסכם'],
-'התעמלות, יציבה ומשחקים':['יציבה נכונה','שיווי משקל','כוח ליבה','גמישות מפרקים','קואורדינציה','משחקי תנועה','תחנות יציבה וכוח','משחק קבוצתי מסכם'],
-'משחקי כדור ומשחקים':['משחקי מסירה','משחקי תפיסה והתחמקות','כדורגל / כדורסל מותאם','כדורעף מותאם','משחקי שטח ומרחב','שיתוף פעולה קבוצתי','טורניר כיתתי','משחקי סיכום והוגנות'],
-'כושר גופני ונופש פעיל':['הליכה וריצה קלה','אימון תחנות','כוח וסבולת שריר','משחקי נופש פעיל','מתיחות גוף כללי','פעילות במרחב פתוח','אתגר כושר אישי','משחק קבוצתי פעיל'],
-'אתלטיקה ומשחקי כדור':['ריצה וקפיצה','מסירה וקליעה','זריזות עם כדור','משחקון 3X3','ריצת שליחים עם כדור','הגנה והתקפה','טורניר מסכם','מדידה וסיכום'],
-'נופש פעיל, כושר גופני וסיכום שנה':['משחקי נופש','תחנות כושר מסכמות','טורניר סוף שנה','פעילות קבוצתית במרחב','אתגר אישי וקבוצתי','מתיחות ושחרור','משחקי סיכום','חגיגת סיום שנה']};
-var EQUIP={'אתלטיקה':'קונוסים, שעון עצר, משוכות נמוכות','משחקי כדור':'כדורים, קונוסים, גופיות סימון','התעמלות וקרקע':'מזרנים, ספסלים, קונוסים'};
-function equip(t){for(var k in EQUIP)if(t.indexOf(k)>-1)return EQUIP[k];return 'קונוסים, כדורים, מזרנים, גופיות סימון';}
+'כושר גופני':['סבולת לב-ריאה','כוח שרירי','גמישות מפרקים','מהירות וזריזות','אימון מחזורי בתחנות','כוח מתפרץ','סבולת שרירית','מבחני כושר וסיכום'],
+'התעמלות קרקע/מכשירים':['גלגול לפנים ולאחור','עמידות מוצא ושיווי משקל','גלגלון','קפיצות וניתורים','שיווי משקל על קורה','טיפוס, נתלות ומעבר מכשולים','רצף תרגילי קרקע','מופע התעמלות מסכם'],
+'אתלטיקה':['סגנון ריצה נכון','זינוק וריצת מהירות','ריצת שליחים','ריצת סבולת וקצב','קפיצה לרוחק','מעבר משוכות נמוכות','זריקת כדור כוח','תחרות אתלטיקה כיתתית'],
+'משחקי כדור':['שליטה וכדרור','מסירה ותפיסה','הובלת כדור','בעיטה / קליעה למטרה','תנועה ללא כדור','הגנה אישית','משחק קבוצתי מוקטן','טורניר כיתתי מסכם'],
+'משחקים':['משחקי תפיסה','משחקי רדיפה והתחמקות','משחקי שיתוף פעולה','משחקי שטח וגבולות','משחקי דיוק למטרה','משחקי קבוצות','משחקי חצר מסורתיים','יום משחקים מסכם'],
+'פעילות בשעות הפנאי':['הליכה וריצה קלה','רכיבה בטוחה','משחקי חצר ופנאי','ניווט ספורטיבי','פעילות במים ובטיחות','תכנון פעילות שבועית','פעילות משפחתית פעילה','בחירת פעילות אישית וסיכום'],
+'יציבה':['מודעות ליציבה נכונה','חיזוק שרירי ליבה','גמישות עמוד שדרה','יציבה בישיבה ובלמידה','הרמת משאות נכונה','שיווי משקל ויציבה','מתיחות ותיקון יציבה','בדיקת יציבה וסיכום'],
+'קואורדינציה':['תיאום עין-יד','תיאום עין-רגל','שיווי משקל דינמי','קצב ותנועה','זריזות ושינוי כיוון','תגובה מהירה לאות','שילוב מיומנויות תנועה','אתגר קואורדינציה מסכם'],
+'כדורגל':['שליטה וכדרור','מסירות מדויקות','בעיטה לשער','משחק אחד על אחד','הגנה וחטיפת כדור','התקפה קבוצתית','משחק מוקטן','טורניר כדורגל מסכם'],
+'כדורסל':['שליטה וכדרור','מסירות ותפיסה','קליעה לסל','צעד וחצי','הגנה אישית','התקפה מתפרצת','משחק שלושה על שלושה','טורניר כדורסל מסכם'],
+'כדורעף':['מסירה תחתית','מסירה עילית','הגשה','קבלה והעברת כדור','הנחתה','חסימה','משחק קבוצתי','טורניר כדורעף מסכם'],
+'כדוריד':['כדרור ומסירה','זריקה לשער','צעדי זריקה','הגנה אישית וקבוצתית','התקפה מתפרצת','משחק קבוצתי','טקטיקה בסיסית','טורניר כדוריד מסכם']};
+var EQUIP={'כושר גופני':'מזרנים, חבלי קפיצה, קונוסים, שעון עצר','התעמלות קרקע/מכשירים':'מזרני התעמלות, קורה נמוכה, ארגז קפיצה, ספסלים','אתלטיקה':'קונוסים, שעון עצר, משוכות נמוכות, כדורי כוח','משחקי כדור':'כדורים, קונוסים, גופיות סימון','משחקים':'קונוסים, חישוקים, כדורי ספוג, גופיות סימון','פעילות בשעות הפנאי':'מפות ניווט, קונוסים, כדורים, בקבוקי מים','יציבה':'מזרנים, כדורי פיזיו, גומיות התנגדות','קואורדינציה':'סולם קואורדינציה, קונוסים, כדורים קטנים, חישוקים','כדורגל':'כדורי רגל, שערים, קונוסים, גופיות סימון','כדורסל':'כדורי סל, סלים, קונוסים, גופיות סימון','כדורעף':'כדורי עף, רשת, קונוסים','כדוריד':'כדורי יד, שערים, קונוסים, גופיות סימון'};
+function equip(t){return EQUIP[t]||'קונוסים, כדורים, מזרנים, גופיות סימון';}
 function dstr(d){return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();}
 function addD(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x;}
 var hfmt=null;try{hfmt=new Intl.DateTimeFormat('en-u-ca-hebrew',{day:'numeric',month:'long'});}catch(e){}
 function heb(d){if(!hfmt)return{day:0,month:''};var p=hfmt.formatToParts(d),o={};p.forEach(function(x){o[x.type]=x.value;});return{day:parseInt(o.day,10),month:o.month};}
 function findHeb(y,months,day){var d=new Date(y,8,1),end=new Date(y+1,6,15);while(d<=end){var h=heb(d);if(h.day===day&&months.indexOf(h.month)>-1)return new Date(d);d=addD(d,1);}return null;}
 function vacations(y){
-var defs=[['ראש השנה',['Tishri'],1,-1,1],['יום הכיפורים',['Tishri'],9,0,1],['סוכות ושמחת תורה',['Tishri'],14,0,9],['חנוכה',['Kislev'],25,0,7],['פורים ושושן פורים',['Adar II','Adar'],13,0,2],['פסח',['Nisan'],9,0,13],['יום הזיכרון ויום העצמאות',['Iyar'],4,0,1],['ל״ג בעומר',['Iyar'],18,0,0],['שבועות',['Sivan'],5,0,2]];
-var out=[];defs.forEach(function(v){var a=findHeb(y,v[1],v[2]);if(a)out.push({name:v[0],from:addD(a,v[3]),to:addD(a,v[4])});});return out;}
-function isVac(d,vacs){var t=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();return vacs.some(function(v){return t>=v.from.getTime()&&t<=v.to.getTime();});}
+var defs=[['ראש השנה',['Tishri'],1,-1,1],['יום הכיפורים',['Tishri'],9,0,1],['סוכות ושמחת תורה',['Tishri'],15,-1,7],['חנוכה',['Kislev'],25,0,7],['פורים',['Adar II','Adar'],14,-1,1],['פסח',['Nisan'],15,-6,7],['יום העצמאות',['Iyar'],5,-1,1],['ל״ג בעומר',['Iyar'],18,0,0],['שבועות',['Sivan'],6,-1,1]];
+var out=[];defs.forEach(function(v){var a=findHeb(y,v[1],v[2]);if(a)out.push({name:v[0],from:addD(a,v[3]),to:addD(a,v[4])});});
+out.push({name:'חופשת קיץ',from:new Date(y+1,6,1),to:new Date(y+1,7,31)});return out;}
+function isVac(d,vacs){var t=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();return vacs.some(function(v){return t>=new Date(v.from.getFullYear(),v.from.getMonth(),v.from.getDate()).getTime()&&t<=new Date(v.to.getFullYear(),v.to.getMonth(),v.to.getDate()).getTime();});}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function selectedTopics(){var vals=[].slice.call(document.querySelectorAll('.ac-topic:checked')).map(function(x){return x.value;});return TOPICS.filter(function(t){return vals.indexOf(t)>-1;});}
 function generate(){
 var y=parseInt(document.getElementById('ac-year').value,10);
 var sh=parseInt(document.getElementById('ac-sh').value,10);
 var days=[].slice.call(document.querySelectorAll('.ac-day:checked')).map(function(x){return parseInt(x.value,10);});
 var classes=[].slice.call(document.querySelectorAll('.ac-class:checked')).map(function(x){return x.value;});
+var sel=selectedTopics();
 var msg=document.getElementById('ac-msg');
+if(!sel.length){msg.textContent='בחרו לפחות נושא אחד לתוכנית השנתית.';alert('בחרו לפחות נושא אחד לתוכנית השנתית.');return;}
 if(!days.length){msg.textContent='בחרו לפחות יום לימוד אחד.';return;}
 if(!classes.length){msg.textContent='בחרו לפחות כיתה אחת.';return;}
-var vacs=vacations(y),start=new Date(y,8,1),end=new Date(y+1,5,30);
-var weeks={},d=new Date(start);
-while(d<=end){if(days.indexOf(d.getDay())>-1&&!isVac(d,vacs)){var sun=addD(d,-d.getDay()),key=sun.getTime();(weeks[key]=weeks[key]||[]).push(new Date(d));}d=addD(d,1);}
-var slots=[],wk=0;
-Object.keys(weeks).sort(function(a,b){return a-b;}).forEach(function(k){var c=weeks[k],pick=[];
-if(c.length>=sh){for(var i=0;i<sh;i++)pick.push(c[(wk+i)%c.length]);}
-else{pick=c.slice();}
-pick.sort(function(a,b){return a-b;});slots=slots.concat(pick);wk++;});
-var totalSlots=slots.length;
-if(slots.length>60){var picked=[];for(var i=0;i<60;i++)picked.push(slots[Math.round(i*(slots.length-1)/59)]);slots=picked;}
-var yearLabel=document.getElementById('ac-year').selectedOptions[0].textContent;
-var classLabel=classes.join(', '),dayLabel=days.map(function(x){return DAYN[x];}).join(', ');
-var counters={},lessons=slots.map(function(dt,i){var topic=TOPIC[dt.getMonth()]||'כושר גופני';counters[topic]=(counters[topic]||0)+1;var subs=SUBS[topic]||SUBS['אתלטיקה'];var sub=subs[(counters[topic]-1)%subs.length];return{date:dt,topic:topic,sub:sub,n:i+1};});
-var vacRows=vacs.map(function(v){return '<tr><td>'+esc(v.name)+'</td><td>'+dstr(v.from)+' – '+dstr(v.to)+'</td><td>אין שיעורים – דילוג בשיבוץ</td></tr>';}).join('');
-var monthRows=[8,9,10,11,0,1,2,3,4,5].map(function(m){var mn=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'][m];return '<tr><td>'+mn+'</td><td>'+TOPIC[m]+'</td><td>כושר גופני כללי בכל שיעור ובמעברים בין נושאים</td></tr>';}).join('');
-var html='<div class="a4-sheet"><h3>תוכנית הוראה שנתית בחינוך גופני – שיבוץ לפי לוח שנה</h3>'
-+'<p><b>שנת לימוד:</b> '+esc(yearLabel)+' | <b>כיתות:</b> '+esc(classLabel)+' | <b>שעות שבועיות (ש״ש):</b> '+sh+' | <b>ימי לימוד:</b> '+esc(dayLabel)+'</p>'
-+'<p>התוכנית בנויה חודש לנושא: מתחילה באתלטיקה, ממשיכה במשחקי כדור, התעמלות ומשחקים, ונופש וכושר גופני לאורך השנה ובמעברים בין מגמות. שובצו '+lessons.length+' מערכי שיעור מתוך '+totalSlots+' מועדים אפשריים (עד 60 מערכים), בלי שיעורים בחופשות ובחגים לפי לוח החופשות של משרד החינוך.</p>'
-+'<h4>חלוקת נושאים לפי חודשים</h4><table><tr><th>חודש</th><th>נושא</th><th>דגש</th></tr>'+monthRows+'</table>'
-+'<h4>חופשות וחגים שדולגו בשיבוץ (לוח משרד החינוך)</h4><table><tr><th>חופשה / חג</th><th>תאריכים</th><th>שיבוץ</th></tr>'+vacRows+'</table></div>';
-for(var s=0;s<lessons.length;s+=30){var part=lessons.slice(s,s+30);
-html+='<div class="a4-sheet"><h3>לוח שיבוץ שנתי – שיעורים '+(s+1)+'–'+(s+part.length)+'</h3><p>שנת לימוד: '+esc(yearLabel)+' | כיתות: '+esc(classLabel)+' | '+sh+' ש״ש</p><table><tr><th>מס׳</th><th>תאריך</th><th>יום</th><th>נושא החודש</th><th>מערך השיעור</th></tr>'
-+part.map(function(L){return '<tr><td>'+L.n+'</td><td>'+dstr(L.date)+'</td><td>'+DAYN[L.date.getDay()]+'</td><td>'+L.topic+'</td><td>'+L.sub+'</td></tr>';}).join('')+'</table></div>';}
-lessons.forEach(function(L){
-var eq=equip(L.topic);
-html+='<div class="a4-sheet"><h3>מערך שיעור – להוראת חינוך גופני (שיעור '+L.n+' מתוך '+lessons.length+')</h3>'
-+'<p><b>זאב ניסים</b> | <b>תאריך השיעור:</b> יום '+DAYN[L.date.getDay()]+', '+dstr(L.date)+' | <b>כיתות:</b> '+esc(classLabel)+' | <b>שנת לימוד:</b> '+esc(yearLabel)+'</p>'
-+'<p><b>נושא החודש:</b> '+L.topic+' | <b>נושא השיעור:</b> '+L.sub+'</p>'
-+'<p><b>מטרת ההוראה:</b> הקניית יסודות '+L.sub+' במסגרת '+L.topic+', תוך פיתוח כושר גופני כללי, שיתוף פעולה והוגנות. התאמה לכיתות '+esc(classLabel)+': בכיתות צעירות דגש על יסודות ומשחק, ובכיתות בוגרות יותר דגש על טכניקה, דיוק ויישום במשחקון.</p>'
-+'<p><b>מטרה אופרטיבית:</b> ביצוע '+L.sub+' ב־3 חזרות נקיות, שילוב המיומנות במשחקון מותאם, ושמירת מרחב אישי ובטיחות.</p>'
-+'<p><b>ציוד ועזרים:</b> '+eq+'</p>'
-+'<table><tr><th>חלק / זמן</th><th>פירוט ברמת הביצוע</th><th>מטרת המשימה</th><th>ידע והבנה</th><th>ארגון ובטיחות</th></tr>'
-+'<tr><td>פתיחה 3 דק׳</td><td>ריכוז והצגת מטרות השיעור ('+L.sub+'). בדיקת לבוש וכללי בטיחות.</td><td>מיקוד קשב ותיאום ציפיות.</td><td>מה חשוב לבדוק לפני תחילת פעילות?</td><td>מעגל ישיבה במרכז. ציוד מאורגן בצד.</td></tr>'
-+'<tr><td>מכין 7 דק׳</td><td>חימום כללי וכושר גופני: תנועה במרחב בקצב עולה, מפרקים ומתיחות דינמיות, משחק חימום תואם נושא.</td><td>העלאת דופק והכנת הגוף.</td><td>למה חשוב חימום לפני מאמץ?</td><td>מרחב תחום בקונוסים, שמירת מרחק בטיחות.</td></tr>'
-+'<tr><td>עיקרי 20 דק׳</td><td>שלב א׳ (8 דק׳): תרגול טכני מדורג של '+L.sub+' בזוגות/שלשות, מהקל אל המורכב. שלב ב׳ (12 דק׳): תחנות/משחקון יישומי ליישום המיומנות במצב דינמי, עם מעבר כושר גופני קצר בין תחנות.</td><td>ביסוס המיומנות ושילובה בתנאי משחק.</td><td>איזו החלטה עוזרת להצליח יותר ב'+L.sub+'?</td><td>חלוקה לקבוצות מאוזנות, פיקוח בטיחותי רציף.</td></tr>'
-+'<tr><td>מסיים 8 דק׳</td><td>יישום מסכם של '+L.sub+': אתגר קבוצתי קצר, ולאחר מכן הליכת הרגעה ומתיחות סטטיות לכל קבוצות השרירים.</td><td>יישום מסכם והורדת דופק.</td><td>מה עזר לקבוצה שלכם לשתף פעולה?</td><td>עבודה מסודרת ומרווחת, ללא לחץ.</td></tr>'
-+'<tr><td>סיכום השיעור 5 דק׳</td><td>שיחת רפלקציה קצרה על '+L.sub+', ציון דוגמה להגינות ספורטיבית ואיסוף מסודר של הציוד.</td><td>עיגון הידע והתארגנות לסיום.</td><td>מה תרצו לשפר בשיעור הבא?</td><td>ישיבה בחצי מעגל ואיסוף ציוד.</td></tr></table>'
-+'<p><b>הערכה (צפייה):</b> צפייה ביישום '+L.sub+' במשחקון תוך שמירה על כללי הבטיחות וההוגנות.</p></div>';});
-var out=document.getElementById('annual-output');window.__annualFull=html;if(location.search.indexOf('autopdf=1')>-1){setTimeout(function(){var bs=[].slice.call(document.querySelectorAll('button'));var pb=bs.filter(function(x){return /PDF/.test(x.textContent);})[0];if(pb)pb.click();},800);}var tmp=document.createElement('div');tmp.innerHTML=html;out.innerHTML='';[].slice.call(tmp.children,0,1).forEach(function(n){out.appendChild(n);});out.insertAdjacentHTML('beforeend','<div style="background:#fff;border:2px solid #2563eb;border-radius:12px;padding:16px;margin:16px 0;text-align:center;font-weight:bold">מוצגים כאן עמוד הפתיחה ולוח השיבוץ. כל המערכים ייכללו בקובץ אחד בהורדת PDF. <button type="button" onclick="document.getElementById(\'annual-output\').innerHTML=window.__annualFull" style="background:#2563eb;color:#fff;border:0;border-radius:10px;padding:10px 18px;cursor:pointer;font-weight:bold">הצג את כל המערכים במסך</button></div>');
-msg.textContent='התוכנית הופקה בהצלחה ✔ '+lessons.length+' מערכים, כל מערך בעמוד A4 לרוחב משלו. להורדה לחצו על ״הורד / שמור PDF״ למעלה.';
-out.scrollIntoView({behavior:'smooth'});
+var vacs=vacations(y);
+var slots=[];var d=new Date(y,8,1),end=new Date(y+1,5,30);
+while(d<=end){if(days.indexOf(d.getDay())>-1&&!isVac(d,vacs))slots.push(new Date(d));d=addD(d,1);}
+var maxL=Math.min(60,slots.length);
+if(slots.length>maxL){var step=slots.length/maxL,picked=[];for(var i=0;i<maxL;i++)picked.push(slots[Math.floor(i*step)]);slots=picked;}
+var perTopic={};
+var lessons=slots.map(function(dt,i){var t=sel[Math.min(sel.length-1,Math.floor(i*sel.length/slots.length))];var n=perTopic[t]||0;perTopic[t]=n+1;var subs=SUBS[t];var sub=subs[Math.min(subs.length-1,Math.floor(n*subs.length/Math.max(1,Math.ceil(slots.length/sel.length))))];return{date:dt,topic:t,sub:sub,num:n+1};});
+var MONTHS=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+var monthMap={},monthOrder=[];
+lessons.forEach(function(l){var k=l.date.getFullYear()+'-'+l.date.getMonth();if(!monthMap[k]){monthMap[k]={label:MONTHS[l.date.getMonth()]+' '+l.date.getFullYear(),topics:{},count:0};monthOrder.push(k);}monthMap[k].count++;monthMap[k].topics[l.topic]=(monthMap[k].topics[l.topic]||0)+1;});
+var monthRows=monthOrder.map(function(k){var m=monthMap[k];var ts=sel.filter(function(t){return m.topics[t];}).map(function(t){return esc(t)+' ('+m.topics[t]+')';}).join(', ');return '<tr><td>'+m.label+'</td><td>'+ts+'</td><td>'+m.count+'</td></tr>';}).join('');
+var vacRows=vacs.map(function(v){return '<tr><td>'+v.name+'</td><td>'+dstr(v.from)+' – '+dstr(v.to)+'</td></tr>';}).join('');
+var sched=lessons.map(function(l,i){return '<tr><td>'+(i+1)+'</td><td>'+dstr(l.date)+'</td><td>'+DAYN[l.date.getDay()]+'</td><td>'+esc(l.topic)+'</td><td>'+esc(l.sub)+'</td></tr>';}).join('');
+var pages=lessons.map(function(l,i){
+var eq=equip(l.topic);
+return '<section class="ac-page" style="page-break-before:always;break-before:page;padding:10px">'
++'<h2 style="text-align:center;margin:4px 0">מערך שיעור '+(i+1)+' מתוך '+lessons.length+' – '+esc(l.topic)+': '+esc(l.sub)+'</h2>'
++'<p style="text-align:center;margin:2px 0">תאריך: '+dstr(l.date)+' (יום '+DAYN[l.date.getDay()]+') • כיתות: '+classes.join(', ')+' • '+sh+' ש״ש • שנת לימודים '+y+'–'+(y+1)+' • ציוד: '+eq+'</p>'
++'<table border="1" style="width:100%;border-collapse:collapse;border:2px solid #000;font-size:13px">'
++'<tr><th style="border:2px solid #000;padding:5px">חלק / זמן</th><th style="border:2px solid #000;padding:5px">פירוט ברמת הביצוע</th><th style="border:2px solid #000;padding:5px">מטרה</th><th style="border:2px solid #000;padding:5px">ארגון ובטיחות</th></tr>'
++'<tr><td style="border:2px solid #000;padding:5px">פתיחה 3 דק׳</td><td style="border:2px solid #000;padding:5px">ריכוז, הצגת נושא '+esc(l.sub)+' ובדיקת לבוש ובטיחות.</td><td style="border:2px solid #000;padding:5px">מיקוד קשב ותיאום ציפיות.</td><td style="border:2px solid #000;padding:5px">מעגל ישיבה במרכז, ציוד מאורגן בצד.</td></tr>'
++'<tr><td style="border:2px solid #000;padding:5px">מכין 7 דק׳</td><td style="border:2px solid #000;padding:5px">חימום כללי וכושר גופני משולב: ריצה קלה, תנועתיות מפרקים ומשחק חימום תואם '+esc(l.topic)+'.</td><td style="border:2px solid #000;padding:5px">העלאת דופק והכנת הגוף.</td><td style="border:2px solid #000;padding:5px">מרחב תחום, שמירת מרחק בטיחות.</td></tr>'
++'<tr><td style="border:2px solid #000;padding:5px">עיקרי 20 דק׳</td><td style="border:2px solid #000;padding:5px">תרגול מדורג של '+esc(l.sub)+' בזוגות/קבוצות עם '+eq+', ויישום במשחקון/אתגר מותאם.</td><td style="border:2px solid #000;padding:5px">ביסוס המיומנות ושילובה במצב דינמי.</td><td style="border:2px solid #000;padding:5px">קבוצות מאוזנות, פיקוח בטיחותי רציף.</td></tr>'
++'<tr><td style="border:2px solid #000;padding:5px">מסיים 8 דק׳</td><td style="border:2px solid #000;padding:5px">יישום מסכם של '+esc(l.sub)+', הליכת הרגעה ומתיחות.</td><td style="border:2px solid #000;padding:5px">סיכום יישומי והורדת דופק.</td><td style="border:2px solid #000;padding:5px">עבודה מרווחת ללא לחץ.</td></tr>'
++'<tr><td style="border:2px solid #000;padding:5px">סיכום 5 דק׳</td><td style="border:2px solid #000;padding:5px">רפלקציה קצרה על '+esc(l.sub)+' ואיסוף ציוד.</td><td style="border:2px solid #000;padding:5px">עיגון הידע.</td><td style="border:2px solid #000;padding:5px">חצי מעגל ואיסוף מסודר.</td></tr>'
++'</table><p>הישג מצופה: ביצוע '+esc(l.sub)+' תוך שמירה על כללי הבטיחות וההגינות. כושר גופני כללי משולב בחימום ובמעברים.</p></section>';}).join('');
+var html='<section class="ac-page" style="padding:10px">'
++'<h2 style="text-align:center">תוכנית שנתית בחינוך גופני – שנת לימודים '+y+'–'+(y+1)+'</h2>'
++'<p style="text-align:center">כיתות: '+classes.join(', ')+' • '+sh+' ש״ש • ימי לימוד: '+days.map(function(x){return DAYN[x];}).join(', ')+' • סה״כ '+lessons.length+' מערכי שיעור</p>'
++'<p style="text-align:center">הנושאים שנבחרו לתוכנית: <b>'+sel.map(esc).join(', ')+'</b>. התוכנית מורכבת מהנושאים שנבחרו בלבד, מחולקת לתקופות לאורך שנת הלימודים (ספטמבר–יוני) בסדר הנושאים. כושר גופני כללי משולב בכל שיעור בחימום ובמעברים.</p>'
++'<h3>חלוקת נושאים לפי חודשים (כושר גופני כללי משולב בכל שיעור)</h3>'
++'<table border="1" style="width:100%;border-collapse:collapse;border:2px solid #000"><tr><th style="border:2px solid #000;padding:5px">חודש</th><th style="border:2px solid #000;padding:5px">נושא (מספר מערכים)</th><th style="border:2px solid #000;padding:5px">מערכים</th></tr>'+monthRows+'</table>'
++'<h3>חופשות משרד החינוך שדולגו בשיבוץ</h3>'
++'<table border="1" style="width:100%;border-collapse:collapse;border:2px solid #000"><tr><th style="border:2px solid #000;padding:5px">חופשה</th><th style="border:2px solid #000;padding:5px">תאריכים</th></tr>'+vacRows+'</table>'
++'<h3>לוח שיבוץ המערכים</h3>'
++'<table border="1" style="width:100%;border-collapse:collapse;border:2px solid #000"><tr><th style="border:2px solid #000;padding:5px">#</th><th style="border:2px solid #000;padding:5px">תאריך</th><th style="border:2px solid #000;padding:5px">יום</th><th style="border:2px solid #000;padding:5px">נושא</th><th style="border:2px solid #000;padding:5px">תת-נושא</th></tr>'+sched+'</table></section>'+pages;
+var out=document.getElementById('annual-export')||document.getElementById('annual-output')||document.querySelector('#annual .output');
+if(out){out.innerHTML=html;out.style.display='block';}
+msg.textContent='הופקו '+lessons.length+' מערכים בנושאים: '+sel.join(', ')+' (דילוג חופשות משרד החינוך). גללו למטה לצפייה, או הורידו PDF/Word מהכפתורים למעלה.';
+if(out)out.scrollIntoView({behavior:'smooth'});
 }
-function init(){
-var out=document.getElementById('annual-output');
-if(!out){setTimeout(init,600);return;}
-if(document.getElementById('annual-cal-box'))return;
-var box=document.createElement('div');box.id='annual-cal-box';box.dir='rtl';
-box.style.cssText='background:#eef4ff;border:2px solid #2563eb;border-radius:14px;padding:16px;margin:16px 0;text-align:right;font-family:Arial,sans-serif;color:#111';
-var years=[[2025,'תשפ״ו 2025–2026'],[2026,'תשפ״ז 2026–2027'],[2027,'תשפ״ח 2027–2028'],[2028,'תשפ״ט 2028–2029'],[2029,'תש״ץ 2029–2030']];
-box.innerHTML='<h3 style="margin:0 0 8px">📅 שיבוץ תוכנית שנתית לפי לוח שנה</h3>'
-+'<p style="margin:0 0 12px">בחרו שנת לימוד, ימי לימוד, שעות שבועיות (ש״ש) וכיתות (אפשר כמה יחד). התוכנית תשובץ חודש לנושא, תתחיל באתלטיקה, ותדלג על חופשות וחגים לפי לוח החופשות של משרד החינוך. כל מערך יופיע בעמוד A4 אחד לרוחב עם תאריך השיעור.</p>'
-+'<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end">'
-+'<label>שנת לימוד<br><select id="ac-year" style="padding:8px;border-radius:8px">'+years.map(function(y){return '<option value="'+y[0]+'"'+(y[0]===2026?' selected':'')+'>'+y[1]+'</option>';}).join('')+'</select></label>'
-+'<label>שעות שבועיות (ש״ש)<br><select id="ac-sh" style="padding:8px;border-radius:8px"><option value="1">1 ש״ש</option><option value="2" selected>2 ש״ש</option><option value="3">3 ש״ש</option></select></label>'
-+'<div>ימי לימוד בשבוע<br>'+[0,1,2,3,4,5].map(function(d){return '<label style="margin-left:8px"><input type="checkbox" class="ac-day" value="'+d+'"'+((d===0||d===3)?' checked':'')+'> '+DAYN[d]+'</label>';}).join('')+'</div></div>'
-+'<div style="margin-top:12px">כיתות (אפשר לבחור כמה יחד)<br>'+CLASSES.map(function(c){return '<label style="margin-left:8px"><input type="checkbox" class="ac-class" value="'+c+'"'+((c==='א׳'||c==='ג׳')?' checked':'')+'> כיתה '+c+'</label>';}).join('')+'</div>'
-+'<button id="ac-go" type="button" style="margin-top:14px;background:#2563eb;color:#fff;border:0;border-radius:10px;padding:12px 22px;font-size:16px;cursor:pointer">📅 הפק תוכנית שנתית לפי לוח שנה</button>'
-+'<div id="ac-msg" style="margin-top:10px;font-weight:bold"></div>';
-out.parentNode.insertBefore(box,out);
-document.getElementById('ac-go').addEventListener('click',generate);
-}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+function inject(){
+var sec=document.getElementById('annual');if(!sec||document.getElementById('ac-box'))return false;
+var box=document.createElement('div');box.id='ac-box';
+box.style.cssText='border:2px solid #b91c1c;border-radius:12px;padding:14px;margin:14px 0;background:#fff7f7';
+var now=new Date();var y0=now.getMonth()>=8?now.getFullYear():now.getFullYear()-1;
+var years='';for(var yy=y0-1;yy<=y0+2;yy++)years+='<option value="'+yy+'"'+(yy===y0?' selected':'')+'>'+yy+'–'+(yy+1)+'</option>';
+var dayBoxes=[0,1,2,3,4].map(function(i){return '<label style="margin:0 6px"><input type="checkbox" class="ac-day" value="'+i+'"'+((i===1||i===3)?' checked':'')+'> '+DAYN[i]+'</label>';}).join('');
+var classBoxes=CLASSES.map(function(c){return '<label style="margin:0 4px;display:inline-block"><input type="checkbox" class="ac-class" value="'+c+'"'+((c==='ה׳'||c==='ו׳')?' checked':'')+'> '+c+'</label>';}).join('');
+var topicBoxes=TOPICS.map(function(t){return '<label style="margin:4px 6px;display:inline-block"><input type="checkbox" class="ac-topic" value="'+t+'"'+(DEFAULT_TOPICS.indexOf(t)>-1?' checked':'')+'> '+t+'</label>';}).join('');
+box.innerHTML='<h3 style="margin:0 0 8px">📅 תוכנית שנתית לפי לוח שנה (דילוג חופשות משרד החינוך)</h3>'
++'<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">'
++'<label>שנת לימודים: <select id="ac-year">'+years+'</select></label>'
++'<label>ש״ש: <select id="ac-sh"><option>1</option><option selected>2</option><option>3</option></select></label>'
++'<span>ימי לימוד:'+dayBoxes+'</span></div>'
++'<div style="margin-top:8px">בחירת כיתות (אפשר כמה): '+classBoxes+'</div>'
++'<div style="margin-top:10px"><b>בחירת נושאים לתוכנית השנתית (אפשר כמה) — התוכנית תורכב מהנושאים שנבחרו בלבד.</b><br>'+topicBoxes+'</div>'
++'<button id="ac-gen" style="margin-top:10px;background:#b91c1c;color:#fff;border:0;border-radius:8px;padding:10px 18px;font-size:16px;cursor:pointer">הפק תוכנית שנתית + מערכים (עד 60)</button>'
++'<div id="ac-msg" style="margin-top:8px;font-weight:bold"></div>';
+sec.insertBefore(box,sec.firstChild);
+document.getElementById('ac-gen').addEventListener('click',generate);
+return true;}
+var tries=0;var iv=setInterval(function(){tries++;if(inject()||tries>40)clearInterval(iv);},300);
+if(document.readyState!=='loading')inject();else document.addEventListener('DOMContentLoaded',inject);
 })();
-
-;(function(){var orig=null;document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(!b)return;var t=b.textContent||'';if(t.indexOf('לפי לוח שנה')>-1){setTimeout(function(){if(typeof window.generateAnnualPlan==='function'&&!orig){orig=window.generateAnnualPlan;window.generateAnnualPlan=function(){};}},80);}else if(orig&&(t.indexOf('הפק תוכנית')>-1||t.indexOf('הפק 8')>-1)){window.generateAnnualPlan=orig;orig=null;}},true);})();
-
