@@ -23,7 +23,7 @@
     status.style.cssText = 'order:4;flex-basis:100%;font-size:16px;font-weight:700;color:#155e75;min-height:20px;';
     bankBtn.insertAdjacentElement('afterend', webBtn);
     webBtn.insertAdjacentElement('afterend', status);
-    webBtn.addEventListener('click', function () { generateFromWeb(webBtn, status); });
+    webBtn.addEventListener('click', function () { generateFromWeb(webBtn, status); }); bankBtn.addEventListener('click', function () { setTimeout(function () { var n = byId('lp-next'); if (n && !n.value.trim()) { n.value = 'להמשיך לתרגל את תוכן השיעור ולהעלות את רמת הביצוע בהדרגה בשיעור הבא.'; if (typeof window.autoResize === 'function') window.autoResize(n); } }, 800); });
   }
 
   async function generateFromWeb(btn, status) {
@@ -43,7 +43,7 @@
       'אתה מומחה להוראת חינוך גופני בישראל. הפק מערך שיעור בודד בעברית, מבוסס על מקורות חיצוניים מהרשת בתחום החינוך הגופני: תוכניות לימודים רשמיות, איגודי ספורט ומשאבי הוראה מקצועיים מהרשת. שלב רעיונות תרגול ומשחקונים מגוונים מהמקורות החיצוניים, לא רק מהמאגר המקומי של האתר.',
       'נושא: ' + topic + '. מספר שיעור ביחידה: ' + lessonNum + ' מתוך 8. כיתה: ' + grade + '. מספר לומדים: ' + students + '. מיקום: ' + location + '. ציוד נבחר: ' + (equipment || 'לפי שיקול דעת מקצועי') + '.',
       'המערך באותו מבנה קבוע: פתיחה 3 דקות, מכין 7, עיקרי 20, מסיים 8, סיכום 5 (סה"כ 43 דקות), מותאם לעמוד A4 לרוחב עם טבלה בקווים ברורים.',
-      'אל תמציא קישורים. בשדה sources ציין שמות של מקורות או גופים מקצועיים חיצוניים רלוונטיים שעליהם התבססת, וכתובת אינטרנט רק אם אתה בטוח שהיא נכונה.',
+      'חשוב מאוד – התאמת עמודות הטבלה לכותרות: exec = פירוט ברמת הביצוע בלבד (כל מה שעושים בפועל, תרגילים, תחנות, חזרות וזמנים); task = מטרת המשימה בלבד, משפט מטרה קצר אחד עד 10 מילים, בלי שום פירוט ביצוע, בלי תחנות, בלי חזרות ובלי זמנים; know = ידע והבנה או שאלה מנחה אחת בלבד; org = ארגון הלמידה ובטיחות בלבד (חלוקה לקבוצות, מרחב, ציוד ובטיחות), בלי פירוט תרגילים. אסור להעביר פירוט ביצוע לעמודת task.',       'אל תמציא קישורים. בשדה sources ציין שמות של מקורות או גופים מקצועיים חיצוניים רלוונטיים שעליהם התבססת, וכתובת אינטרנט רק אם אתה בטוח שהיא נכונה.',
       'החזר JSON בלבד, בלי טקסט נוסף ובלי גדרות קוד, במבנה הבא:',
       '{"subject":"","teachGoals":"","opGoals":"","cogGoals":"","softSkills":"","equip":"","parts":[{"part":"פתיחה","min":3,"exec":"","task":"","know":"","org":""},{"part":"מכין","min":7,"exec":"","task":"","know":"","org":""},{"part":"עיקרי","min":20,"exec":"","task":"","know":"","org":""},{"part":"מסיים","min":8,"exec":"","task":"","know":"","org":""},{"part":"סיכום השיעור","min":5,"exec":"","task":"","know":"","org":""}],"assess":"","next":"","sources":[""]}'
     ].join('\n');
@@ -65,7 +65,7 @@
       var end = clean.lastIndexOf('}');
       if (start < 0 || end <= start) throw new Error('התשובה לא הייתה במבנה מערך תקין');
       var plan = JSON.parse(clean.slice(start, end + 1));
-      if (!Array.isArray(plan.parts) || !plan.parts.length) throw new Error('התשובה לא כללה טבלת מערך');
+      if (!Array.isArray(plan.parts) || !plan.parts.length) throw new Error('התשובה לא כללה טבלת מערך'); var ORDER = [['פתיחה', 3, 'מיקוד קשב ותיאום ציפיות.'], ['מכין', 7, 'העלאת דופק והכנת הגוף למאמץ.'], ['עיקרי', 20, 'ביצוע המיומנות בטכניקה נכונה ובבטיחות.'], ['מסיים', 8, 'עיגון הלמידה והורדת דופק.'], ['סיכום השיעור', 5, 'עיגון הידע והתארגנות לסיום.']]; plan.parts = ORDER.map(function (o, i) { var p = plan.parts.filter(function (x) { return x && String(x.part || '').indexOf(o[0].split(' ')[0]) === 0; })[0] || plan.parts[i] || {}; p.part = o[0]; p.min = o[1]; if (!p.task || String(p.task).length > 90) { if (p.task) p.exec = String(p.exec || '') + ' ' + p.task; p.task = o[2]; } return p; });
       setValue('lp-subject', plan.subject || (topic + ' – שיעור ' + lessonNum));
       setValue('lp-goal-teach', plan.teachGoals);
       setValue('lp-goal-op', plan.opGoals);
