@@ -31,54 +31,62 @@ function init(){
 function setVal(el,v){if(!el)return;el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}
 function apply(sel){
  var name=sel.value,d=T[name]; if(!d)return;
- var root=document.querySelector('#single-export')||document;
+ var root=document.querySelector('#single-export-area')||document;
  var num=1; document.querySelectorAll('input').forEach(function(i){if(i.value&&/^\d+$/.test(i.value)&&+i.value<100)num=+i.value});
  var sub=d.s[(Math.max(1,num)-1)%d.s.length];
- var fields=[].slice.call(root.querySelectorAll('input,textarea'));
- fields.forEach(function(f){
-  var v=f.value||'';
-  if(v.indexOf('מטרות')>-1||v.indexOf('שיפור מיומנויות')>-1)setVal(f,'מטרות: '+d.g+'. נושא השיעור: '+sub+'.');
-  else if(v.indexOf('ציוד')>-1)setVal(f,'ציוד: '+d.e);
-  else if(Object.keys(T).some(function(k){return v===k||v.indexOf(k+' -')===0}))setVal(f,name+' - '+sub);
- });
- var rows=root.querySelectorAll('table tbody tr');
+ var subject=document.getElementById('lp-subject');
+ var goalTeach=document.getElementById('lp-goal-teach');
+ var goalOp=document.getElementById('lp-goal-op');
+ var goalCog=document.getElementById('lp-goal-cog');
+ var equipment=document.getElementById('lp-equipment');
+ var soft=document.getElementById('lp-soft-skills');
+ var equipInput=document.getElementById('single-equip-input');
+ if(subject)setVal(subject,name+' – שיעור '+num+': '+sub);
+ if(goalTeach)setVal(goalTeach,'הקניית מיומנויות '+name+': '+d.g+'.');
+ if(goalOp)setVal(goalOp,'התלמיד יבצע '+sub+' בטכניקה נכונה, בהדרגה ובהתאם לרמתו.');
+ if(goalCog)setVal(goalCog,'התלמיד יסביר את כללי הבטיחות ואת נקודות המפתח ב'+name+'.');
+ if(equipment)setVal(equipment,(equipInput&&equipInput.value.trim())||d.e);
+ if(soft)setVal(soft,'שיתוף פעולה, הקשבה, עידוד עמיתים וקבלת משוב.');
+ var assessment=document.getElementById('lp-assessment');
+ if(assessment)setVal(assessment,'צפייה בביצוע '+sub+' תוך בדיקת שליטה, דיוק, השתתפות ושמירה על כללי הבטיחות.');
+ var rows=root.querySelectorAll('#lp-tbody tr');
  var contents=[
-  'התכנסות, בדיקת נוכחות והצגת נושא השיעור: '+name+' — '+sub+'. הסבר בטיחות ומטרות.',
-  'חימום כללי והכנה ייעודית ל'+name+': ריצה קלה, הנעת מפרקים, מתיחות דינמיות ותרגילי הכנה ל'+sub+'.',
-  'לימוד ותרגול '+sub+' בהדרגה: הדגמה, תרגול אישי ובזוגות, תיקון טכניקה, ומשחק/יישום מותאם לרמת הכיתה.',
-  'הרגעה: הליכה קלה, נשימות, מתיחות גוף כללי ושחרור שרירים.',
-  'סיכום: חזרה על נקודות המפתח ב'+sub+', משוב לתלמידים והערכת ביצוע.'];
- var orgs=['שורות מול המורה','פיזור חופשי במרחב בטוח','תחנות / זוגות / קבוצות קטנות לפי הציוד','מעגל','שורות / מעגל'];
- var notes=['בדיקת לבוש ובטיחות','הדרגתיות, שתיית מים','התאמה לרמות, עידוד ושיתוף פעולה','נשימה רגועה','שאלות סיכום ומשוב'];
- rows.forEach(function(r,i){if(i>4)return;var tas=r.querySelectorAll('textarea');if(tas[0])setVal(tas[0],contents[i]);if(tas[1])setVal(tas[1],orgs[i]);if(tas[2])setVal(tas[2],notes[i])});
+  'התכנסות, בדיקת נוכחות והצגת נושא השיעור: '+name+' — '+sub+'. הסבר מטרות וכללי בטיחות.',
+  'חימום כללי והכנה ייעודית: ריצה קלה, הנעת מפרקים ותרגילי הכנה ל'+sub+'.',
+  'הדגמה ותרגול מדורג של '+sub+': תרגול אישי ובזוגות, תיקון טכניקה ויישום במשחק או בתחנות.',
+  'הליכה קלה, נשימות, מתיחות ושחרור שרירים.',
+  'סיכום נקודות המפתח ב'+sub+', משוב לתלמידים והערכת ביצוע.'
+ ];
+ var goals=[
+  'הבנת מטרת השיעור והיערכות בטוחה.',
+  'העלאת דופק והכנת הגוף לפעילות.',
+  'ביצוע '+sub+' בטכניקה נכונה ובהתאם לרמת הלומד.',
+  'הורדת דופק והתאוששות הדרגתית.',
+  'רפלקציה והערכת השגת המטרה.'
+ ];
+ var questions=[
+  'מה נלמד היום? אילו כללי בטיחות חשובים?',
+  'כיצד מכינים את הגוף לפעילות?',
+  'מהן נקודות המפתח לביצוע '+sub+'?',
+  'כיצד מרגיש הגוף לאחר הפעילות?',
+  'מה הצליח ומה כדאי לשפר בפעם הבאה?'
+ ];
+ var orgs=[
+  'חצי מעגל מול המורה; מרווח אישי.',
+  'תנועה במרחב מסומן, ללא מגע.',
+  'זוגות או קבוצות קטנות בתחנות; מרחק בטוח בין הפעילויות.',
+  'מעגל במרחב פנוי; תנועה בקצב אישי.',
+  'מעגל מסכם ואיסוף ציוד מסודר.'
+ ];
+ rows.forEach(function(r,i){
+  if(i>=5)return;
+  var cells=r.querySelectorAll('textarea');
+  if(cells[0])setVal(cells[0],contents[i]);
+  if(cells[1])setVal(cells[1],goals[i]);
+  if(cells[2])setVal(cells[2],questions[i]);
+  if(cells[3])setVal(cells[3],orgs[i]);
+ });
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 setTimeout(init,600);setTimeout(init,1500);
 })();
-(function(){var M={
-'כושר גופני':['ריצת סבולת ותחנות כוח','מזרנים, קונוסים, חבלי קפיצה, שעון עצר'],
-'התעמלות קרקע':['גלגולים, שיווי משקל וגלגלון','מזרני התעמלות, ספסלים'],
-'התעמלות מכשירים':['שיווי משקל על ספסל, קפיצה ונחיתה','ספסלים, קופסת קפיצה, מזרנים'],
-'אתלטיקה':['סגנון ריצה, זינוק וריצת שליחים','קונוסים, משוכות נמוכות, סרט מדידה'],
-'כדורגל':['הובלת כדור, מסירה ובעיטה לשער','כדורי רגל, קונוסים, גופיות, שערים'],
-'כדורסל':['כדרור, מסירה וקליעה','כדורי סל, סלים, קונוסים'],
-'כדורעף':['מסירת תחתית ואצבעות והגשה','כדורי עף, רשת'],
-'כדוריד':['מסירה, כדרור וזריקה לשער','כדורי יד, שערים, גופיות'],
-'משחקי כדור':['מסירה, קליטה, הובלה וקליעה למטרה','כדורים בגדלים שונים, קונוסים, גופיות'],
-'משחקים':['תופסת, שליחים ושיתוף פעולה','קונוסים, כדורים רכים, חישוקים'],
-'פעילות גופנית בשעות הפנאי':['הליכה מהירה, ניווט קצר ומשחקי חצר','קונוסים, חבלים, כדורים'],
-'יציבה':['יציבה נכונה, חיזוק ליבה וגב, נשימה','מזרנים, כדורי פיזיו, גומיות'],
-'קואורדינציה ותנועה':['סולם קואורדינציה, זריקה ותפיסה בתנועה','חישוקים, סולמות קואורדינציה, כדורים']};
-function $(id){return document.getElementById(id)}function set(id,v){var e=$(id);if(e)e.value=v}
-document.addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b||b.id!=='btn-generate-lesson')return;setTimeout(function(){
-var sel=$('single-topic');if(!sel||!M[sel.value])return;var name=sel.value,sub=M[name][0],num=($('single-lesson-num')||{}).value||1;
-set('lp-subject',name+' – שיעור '+num+': '+sub);
-set('lp-goal-teach','1. הקניית מיומנויות '+name+': '+sub+'.\n2. שיפור כושר, קואורדינציה ובטיחות בתנועה.');
-set('lp-goal-op','התלמיד יבצע את '+sub+' בטכניקה נכונה, בהדרגה ובהתאם לרמתו.');
-set('lp-goal-cog','התלמיד יסביר את כללי הבטיחות ואת נקודות המפתח ב'+name+'.');
-set('lp-equipment',M[name][1]);
-var rows=document.querySelectorAll('#lp-tbody tr');var ex=['התכנסות, נוכחות והצגת הנושא: '+name+' — '+sub,'חימום כללי והכנה ייעודית ל'+name,'לימוד ותרגול '+sub+': הדגמה, תרגול אישי ובזוגות, תיקון טכניקה ויישום במשחק/תחנות','הליכה קלה, נשימות ומתיחות גוף כללי','סיכום נקודות המפתח, משוב והערכה'];
-rows.forEach(function(r,i){if(i>4)return;var t=r.querySelectorAll('textarea');if(t[0])t[0].value=ex[i];if(t[1])t[1].value=i===2?'ביצוע '+sub+' בטכניקה נכונה ובבטיחות':'השתתפות פעילה והקשבה להוראות';if(t[2])t[2].value='כללי בטיחות ונקודות מפתח ב'+name;if(t[3])t[3].value=['שורות מול המורה','פיזור חופשי במרחב בטוח','זוגות / קבוצות קטנות / תחנות','מעגל','מעגל / שורות'][i]});
-},600)},true)})();
-(function(){var E={'כושר גופני':'מזרנים, קונוסים, חבלי קפיצה, שעון עצר','התעמלות קרקע':'מזרני התעמלות, ספסלים','התעמלות מכשירים':'ספסלים, קופסת קפיצה, מזרנים','אתלטיקה':'קונוסים, משוכות נמוכות, סרט מדידה','כדורגל':'כדורי רגל, קונוסים, גופיות, שערים','כדורסל':'כדורי סל, סלים, קונוסים','כדורעף':'כדורי עף, רשת','כדוריד':'כדורי יד, שערים, גופיות','משחקי כדור':'כדורים בגדלים שונים, קונוסים, גופיות','משחקים':'קונוסים, כדורים רכים, חישוקים','פעילות גופנית בשעות הפנאי':'קונוסים, חבלים, כדורים','יציבה':'מזרנים, כדורי פיזיו, גומיות','קואורדינציה ותנועה':'חישוקים, סולמות קואורדינציה, כדורים'};
-setInterval(function(){var sel=document.getElementById('single-topic'),sub=document.getElementById('lp-subject');if(!sel||!sub||!E[sel.value])return;if(sub.value.indexOf(sel.value)===0)return;var num=(document.getElementById('single-lesson-num')||{}).value||1;sub.value=sel.value+' – שיעור '+num;var g=document.getElementById('lp-goal-teach');if(g)g.value='1. הקניית מיומנויות '+sel.value+' בהדרגה ובבטיחות. 2. שיפור כושר, קואורדינציה ושיתוף פעולה.';var o=document.getElementById('lp-goal-op');if(o)o.value='התלמיד יבצע את מיומנויות '+sel.value+' בטכניקה נכונה ובהתאם לרמתו.';var c=document.getElementById('lp-goal-cog');if(c)c.value='התלמיד יסביר את כללי הבטיחות ונקודות המפתח ב'+sel.value+'.';var e=document.getElementById('lp-equipment');if(e)e.value=E[sel.value]},700)})();
