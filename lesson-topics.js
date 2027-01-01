@@ -32,7 +32,8 @@ function setVal(el,v){if(!el)return;el.value=v;el.dispatchEvent(new Event('input
 function apply(sel){
  var name=sel.value,d=T[name]; if(!d)return;
  var root=document.querySelector('#single-export-area')||document;
- var num=1; document.querySelectorAll('input').forEach(function(i){if(i.value&&/^\d+$/.test(i.value)&&+i.value<100)num=+i.value});
+ var lessonNumber=document.getElementById('single-lesson-num');
+ var num=lessonNumber?parseInt(lessonNumber.value,10)||1:1;
  var sub=d.s[(Math.max(1,num)-1)%d.s.length];
  var subject=document.getElementById('lp-subject');
  var goalTeach=document.getElementById('lp-goal-teach');
